@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conduit Planisphere</title>
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body data-theme="blue" data-scene="menu">
+<header id="hud" aria-label="Status">
+  <div class="cell"><span class="lbl">Level</span><b id="hudLevel">1 / 6</b></div>
+  <div class="cell"><span class="lbl">Score</span><b id="hudScore">0</b></div>
+  <div class="cell"><span class="lbl">Conduit</span><b id="hudHealth" aria-label="Conduit integrity">◆◆◆</b></div>
+  <div class="cell"><span class="lbl">Time</span><b id="hudTime">0:00</b></div>
+  <div class="cell"><span class="lbl">Portals</span><b id="hudPortals">0 / 0 portals</b></div>
+  <div class="cell wide"><span class="lbl" id="hudName"></span></div>
+  <div class="cell btns">
+    <button data-action="flush" aria-label="Flush conduit to push fog back"><span id="hudFog">Flush</span> (F)</button>
+    <button data-action="pause" aria-label="Pause">Pause</button>
+    <button data-action="reset" aria-label="Reset level">Reset level</button>
+    <button data-action="restart" aria-label="Restart game">Restart</button>
+    <button data-action="menu" aria-label="Return to menu">Menu</button>
+  </div>
+</header>
+
+<main id="stage">
+  <canvas id="board" aria-label="Planisphere trench. Drag a wheel rim to spin it, or use the keyboard." tabindex="-1"></canvas>
+  <p id="objective" aria-live="polite"></p>
+</main>
+
+<nav id="touch" aria-label="Touch controls">
+  <div class="pad">
+    <button data-action="select" data-dir="-1" aria-label="Previous wheel">Wheel −</button>
+    <button data-action="select" data-dir="1" aria-label="Next wheel">Wheel +</button>
+  </div>
+  <div class="pad">
+    <button data-action="spin" data-dir="-1" aria-label="Spin counterclockwise">◀</button>
+    <button data-action="snap" aria-label="Snap to grid">Snap</button>
+    <button data-action="spin" data-dir="1" aria-label="Spin clockwise">▶</button>
+  </div>
+</nav>
+
+<section id="menu" class="overlay" aria-labelledby="menuTitle">
+  <div class="panel">
+    <h1 id="menuTitle">Conduit Planisphere</h1>
+    <p class="lead">Spin the star-wheel masks until their windows line up and the revealed stars match the far-side indicator. Hold the pattern and a sky portal opens. Beat the fog, dodge the surges, open every portal.</p>
+    <button class="primary" data-action="start">Start</button>
+    <div class="controls">
+      <h2>Controls</h2>
+      <dl>
+        <dt>Tab, Q / E, Up / Down</dt><dd>Select a wheel</dd>
+        <dt>A / D, Left / Right</dt><dd>Spin the wheel one step</dd>
+        <dt>Drag a wheel rim</dt><dd>Spin freely; release slowly to snap</dd>
+        <dt>Space / Enter</dt><dd>Snap to the grid (time it close for an exact snap)</dd>
+        <dt>F</dt><dd>Flush fog back (cooldown)</dd>
+        <dt>R</dt><dd>Reset the level</dd>
+        <dt>Esc</dt><dd>Pause or resume</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="pause" class="overlay" aria-labelledby="pauseTitle" hidden>
+  <div class="panel"><h2 id="pauseTitle">Paused</h2><p>Spinning, fog and surges are frozen.</p>
+    <button class="primary" data-action="resume">Resume</button>
+    <button data-action="reset">Reset level</button><button data-action="menu">Menu</button></div>
+</section>
+
+<section id="levelDone" class="overlay" aria-labelledby="doneTitle" hidden>
+  <div class="panel"><h2 id="doneTitle">Complete</h2><p id="doneBonus"></p><p>Score <b id="doneScore">0</b></p>
+    <button class="primary" data-action="continue">Continue</button></div>
+</section>
+
+<section id="over" class="overlay" aria-labelledby="overTitle" hidden>
+  <div class="panel"><h2 id="overTitle">Portal lost</h2><p id="overReason"></p><p>Score <b id="overScore">0</b></p>
+    <button class="primary" data-action="reset">Reset level</button><button data-action="restart">Restart game</button><button data-action="menu">Menu</button></div>
+</section>
+
+<section id="win" class="overlay" aria-labelledby="winTitle" hidden>
+  <div class="panel"><h1 id="winTitle">Every portal open</h1><p class="lead">The grand planisphere blazes across the sky. The trench is yours.</p><p>Final score <b id="winScore">0</b></p>
+    <button class="primary" data-action="restart">Play again</button><button data-action="menu">Menu</button></div>
+</section>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

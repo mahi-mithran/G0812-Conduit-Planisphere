@@ -1,0 +1,157 @@
+// Owns the state, scene machine, the single rAF loop, score, health, timer and restart.
+import { LEVELS } from './levels.js';
+import { createWheels, updateWheels, stepWheel, dragWheel, snapWheel, releaseWheel, diff } from './wheels.js';
+import { createAsms, updateConstellations, allOpen } from './constellations.js';
+import { createFog, updateFog, pushFog, flush, fogLost } from './fog.js';
+import { createSurges, updateSurges } from './surges.js';
+
+export const MAX_DT = 0.05;
+export const MAX_HEALTH = 3;
+export const AUTO_ADVANCE = 4.5;
+export const SNAP_SCORE = 25;
+export const TIME_BONUS = 5;
+export const HEALTH_BONUS = 150;
+export const FOG_PUSH = 0.25;
+
+export class Game {
+  constructor({ renderer = null, ui = null, raf = globalThis.requestAnimationFrame && globalThis.requestAnimationFrame.bind(globalThis), levels = LEVELS } = {}) {
+    this.levels = levels; this.renderer = renderer; this.ui = ui;
+    this.last = 0; this.shownScene = null;
+    this.state = { levels: levels.length, scene: 'menu', levelIdx: 0, score: 0, health: MAX_HEALTH, events: [], over: null };
+    this.loadLevel(0);
+    this.state.scene = 'menu';
+    this.raf = raf;
+    this.frame = (now) => {
+      const dt = this.last ? Math.min((now - this.last) / 1000, MAX_DT) : 0;
+      this.last = now;
+      this.update(dt);
+      if (this.renderer) this.renderer.draw(this.state);
+      this.raf(this.frame);
+    };
+    if (this.raf) this.raf(this.frame); // the only place the loop is started
+    this.sync();
+  }
+
+  loadLevel(i) {
+    const s = this.state, def = this.levels[i];
+    Object.assign(s, {
+      levelIdx: i, def, wheels: createWheels(def), asms: createAsms(def), fog: createFog(def), surges: createSurges(def),
+      sel: 0, drag: null, events: [], time: 0, advance: 0, over: null, exactCount: 0, summary: null,
+      scene: 'playing', levelStartScore: s.score, levelStartHealth: s.health,
+    });
+    if (this.renderer) this.renderer.reset();
+  }
+
+  start(levelIdx = 0) { Object.assign(this.state, { score: 0, health: MAX_HEALTH }); this.loadLevel(levelIdx); this.sync(); }
+  restart() { this.start(0); }
+  resetLevel() {
+    const s = this.state;
+    if (s.scene === 'menu' || s.scene === 'win') return;
+    s.score = s.levelStartScore; s.health = s.levelStartHealth;
+    this.loadLevel(s.levelIdx); this.sync();
+  }
+  toMenu() { Object.assign(this.state, { score: 0, health: MAX_HEALTH }); this.loadLevel(0); this.state.scene = 'menu'; this.sync(); }
+  pause() { if (this.state.scene === 'playing') { this.state.scene = 'paused'; this.state.drag = null; this.sync(); } }
+  resume() { if (this.state.scene === 'paused') { this.state.scene = 'playing'; this.sync(); } }
+  togglePause() { this.state.scene === 'paused' ? this.resume() : this.pause(); }
+  next() { if (this.state.scene === 'levelDone') { this.loadLevel(this.state.levelIdx + 1); this.sync(); } }
+
+  get playing() { return this.state.scene === 'playing'; }
+  selectWheel(id) { if (this.playing && this.state.wheels[id]) this.state.sel = id; }
+  selectStep(dir) { const n = this.state.wheels.length; if (this.playing) this.state.sel = (this.state.sel + (dir < 0 ? -1 : 1) + n) % n; }
+  spin(dir) { if (this.playing) stepWheel(this.state.wheels[this.state.sel], dir); }
+  snap() { if (this.playing) this.afterSnap(this.state.sel, snapWheel(this.state.wheels[this.state.sel])); }
+  flush() { if (this.playing) flush(this.state); }
+
+  afterSnap(id, r) {
+    const s = this.state;
+    if (!r || !r.moved) return;
+    if (r.exact) { s.score += SNAP_SCORE; s.exactCount += 1; }
+    s.events.push({ type: 'snap', wheel: id, exact: r.exact });
+  }
+
+  pointerDown(x, y, t = 0) {
+    if (!this.playing || !this.renderer) return;
+    const hit = this.renderer.hitWheel(this.state, x, y);
+    if (!hit) return;
+    const s = this.state;
+    s.sel = hit.wheel;
+    s.drag = { wheel: hit.wheel, cx: hit.cx, cy: hit.cy, last: Math.atan2(y - hit.cy, x - hit.cx) * 180 / Math.PI, t };
+  }
+  pointerMove(x, y, t = 0) {
+    const s = this.state, d = s.drag;
+    if (!d || !this.playing) return;
+    const ang = Math.atan2(y - d.cy, x - d.cx) * 180 / Math.PI;
+    const dt = Math.min(0.1, Math.max(0.008, (t - d.t) / 1000 || 0.016));
+    dragWheel(s.wheels[d.wheel], diff(ang, d.last), dt);
+    d.last = ang; d.t = t;
+  }
+  pointerUp() {
+    const s = this.state, d = s.drag;
+    if (!d) return;
+    s.drag = null;
+    this.afterSnap(d.wheel, releaseWheel(s.wheels[d.wheel]));
+  }
+
+  handleAction(a) {
+    switch (a.type) {
+      case 'select': this.selectStep(a.dir); break;
+      case 'spin': this.spin(a.dir); break;
+      case 'snap': this.snap(); break;
+      case 'flush': this.flush(); break;
+      case 'pointerDown': this.pointerDown(a.x, a.y, a.t); break;
+      case 'pointerMove': this.pointerMove(a.x, a.y, a.t); break;
+      case 'pointerUp': this.pointerUp(); break;
+      case 'pause': if (this.state.scene === 'playing' || this.state.scene === 'paused') this.togglePause(); break;
+      case 'reset': this.resetLevel(); break;
+      case 'start': this.start(); break;
+      case 'restart': this.restart(); break;
+      case 'menu': this.toMenu(); break;
+      case 'resume': this.resume(); break;
+      case 'continue': this.next(); break;
+      default: break;
+    }
+    this.sync();
+  }
+
+  update(rawDt) {
+    const s = this.state, dt = Math.min(Math.max(rawDt, 0), MAX_DT);
+    if (s.scene === 'playing') {
+      s.time += dt;
+      updateWheels(s, dt);
+      updateSurges(s, dt);
+      const done = updateConstellations(s, dt);
+      if (done) { pushFog(s, FOG_PUSH * done); s.events.push({ type: 'fogBack' }); }
+      updateFog(s, dt);
+      if (allOpen(s)) this.finishLevel();
+      else if (s.health <= 0) this.lose('health');
+      else if (fogLost(s)) this.lose('fog');
+      else if (s.def.time - s.time <= 0) this.lose('time');
+    } else if (s.scene === 'levelDone') {
+      s.advance -= dt;
+      if (s.advance <= 0) this.next();
+    }
+    if (this.renderer && (s.scene === 'playing' || s.scene === 'levelDone' || s.scene === 'win')) this.renderer.update(dt, s);
+    if (this.renderer) for (const e of s.events) this.renderer.handle(e, s);
+    s.events.length = 0;
+    this.sync();
+  }
+
+  lose(reason) { const s = this.state; s.scene = 'over'; s.over = reason; s.drag = null; s.events.push({ type: 'lose' }); }
+
+  finishLevel() {
+    const s = this.state;
+    const timeBonus = Math.max(0, Math.floor(s.def.time - s.time)) * TIME_BONUS, healthBonus = s.health * HEALTH_BONUS;
+    s.score += timeBonus + healthBonus;
+    s.summary = { timeBonus, healthBonus, exact: s.exactCount };
+    s.drag = null;
+    if (s.levelIdx >= this.levels.length - 1) { s.scene = 'win'; s.events.push({ type: 'win' }); }
+    else { s.scene = 'levelDone'; s.advance = AUTO_ADVANCE; s.events.push({ type: 'levelDone' }); }
+  }
+
+  sync() {
+    if (!this.ui) return;
+    this.ui.hud(this.state);
+    if (this.shownScene !== this.state.scene) { this.shownScene = this.state.scene; this.ui.scene(this.state); }
+  }
+}
