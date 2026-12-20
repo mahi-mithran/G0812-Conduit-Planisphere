@@ -22,8 +22,9 @@ export class Game {
     this.state.scene = 'menu';
     this.raf = raf;
     this.frame = (now) => {
-      const dt = this.last ? Math.min((now - this.last) / 1000, MAX_DT) : 0;
-      this.last = now;
+      const safeNow = Number.isFinite(now) ? now : this.last;
+      const dt = this.last && safeNow >= this.last ? Math.min((safeNow - this.last) / 1000, MAX_DT) : 0;
+      this.last = safeNow;
       this.update(dt);
       if (this.renderer) this.renderer.draw(this.state);
       this.raf(this.frame);
@@ -135,7 +136,7 @@ export class Game {
   }
 
   update(rawDt) {
-    const s = this.state, dt = Math.min(Math.max(rawDt, 0), MAX_DT);
+    const s = this.state, safeDt = Number.isFinite(rawDt) ? rawDt : 0, dt = Math.min(Math.max(safeDt, 0), MAX_DT);
     if (s.scene === 'playing') {
       s.time += dt;
       updateWheels(s, dt);

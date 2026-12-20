@@ -32,10 +32,10 @@
 | 21 | Enhanced mobile and touch controls with hold-to-spin | Done | `80bd08c` | 82/82 PASS |
 | 22 | Responsive layout, narrow mobile HUD, and safe-area insets | Done | `f1b97c5` | 83/83 PASS |
 | 23 | Dynamic reduced-motion reactivity across CSS and canvas | Done | `a23b2f2` | 85/85 PASS |
-| 24 | Canvas rendering performance optimizations | Done | pending | 87/87 PASS |
-| 25 | Tab visibility auto-pause, sequence pips, and reliability polish | In Progress | — | Pending |
+| 24 | Canvas rendering performance optimizations | Done | `979f6a2` | 87/87 PASS |
+| 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Done | (this commit) | 89/89 PASS |
 
 ## Current Status
-- **Completed:** 24 / 25
-- **Current Feature:** 25/25 — Tab visibility auto-pause, sequence pips, and reliability polish
-- **Next Action:** Implement, test, commit `feat(25/25)`, and push.
+- **Completed:** 25 / 25
+- **Current Feature:** All 25 features completed, tested, committed, and pushed.
+- **Next Action:** Final browser verification and summary report.

@@ -167,5 +167,43 @@ try {
   ok(rok, 'renderer draws every level, surges, fog and the victory scene without throwing (mock canvas)');
 } catch (e) { ok(false, 'renderer/pointer test threw: ' + e.stack); }
 
+// 7. tests for added modules and polish features
+{
+  const { AudioEngine } = await imp('src/audio.js');
+  const stMod = await imp('src/storage.js');
+  const achMod = await imp('src/achievements.js');
+  const ae = new AudioEngine();
+  ae.handle({ type: 'portal' });
+  ae.setMusicEnabled(true);
+  ae.setTheme('gold');
+  ae.setMusicEnabled(false);
+  ok(ae.sfxEnabled === true && ae.musicEnabled === false && ae.themeKey === 'gold', 'audio engine handles SFX, music toggle, and theme shifts safely');
+
+  const mem = new Map();
+  const mockStore = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  const d = stMod.loadData(mockStore);
+  d.settings.music = true;
+  stMod.recordHighScore(d, 2500);
+  stMod.recordLevelResult(d, 1, { elapsed: 12.4, levelScore: 1000, health: 3, exact: 2, dodges: 1, flushes: 1 });
+  stMod.saveData(d, mockStore);
+  const d2 = stMod.loadData(mockStore);
+  ok(d2.settings.music === true && d2.highScore === 2500 && d2.levels['1'].bestTime === 12.4, 'storage persists settings, high score, and level stats');
+  const unlocked = achMod.checkAchievements(d2, { exactCount: 1, dodgeCount: 1, flushCount: 1 });
+  const unlockedAgain = achMod.checkAchievements(d2, { exactCount: 1, dodgeCount: 1, flushCount: 1 });
+  ok(unlocked.length >= 4 && unlockedAgain.length === 0, 'achievements unlock cleanly without duplicates');
+
+  const gx = mkGame();
+  gx.start(0);
+  gx.update(NaN);
+  gx.update(-5);
+  ok(gx.state.time === 0, 'update ignores NaN and negative dt safely');
+  gx.handleAction({ type: 'selectIndex', idx: 1 });
+  ok(gx.state.sel === 1, 'direct selectIndex selects requested wheel');
+  gx.handleAction({ type: 'startLevel', dir: 4 });
+  ok(gx.state.levelIdx === 4 && gx.state.scene === 'playing', 'startLevel loads requested level');
+  gx.handleAction({ type: 'dismissTutorial' });
+  ok(gx.state.tutorialDismissed === true && gx.state.tutorialStep === -1, 'tutorial dismissal sets flag');
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

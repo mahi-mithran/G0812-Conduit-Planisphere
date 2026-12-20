@@ -348,4 +348,10 @@ createInput({
   canCapture: () => !helpOpen && !settingsOpen && !pendingConfirm && game.state.scene === 'playing',
 });
 window.addEventListener('resize', () => renderer.resize());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && game.state.scene === 'playing') {
+    game.pause();
+    announce('Game paused while tab was hidden.');
+  }
+});
 if (typeof ResizeObserver === 'function') new ResizeObserver(() => renderer.resize()).observe(canvas);

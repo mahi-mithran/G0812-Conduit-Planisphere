@@ -411,6 +411,16 @@ export class Renderer {
         ctx.strokeStyle = `rgba(255, 90, 60, ${p})`; ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.arc(0, 0, size / 2 + 4, 0, TAU); ctx.stroke();
       }
+      if (a.constellations.length > 1) { // sequence progress pips for multi-step charts
+        const total = a.constellations.length;
+        const gap = 10, startX = -((total - 1) * gap) / 2, py = Math.min(size / 2 + 9, this.strip / 2 - 5);
+        for (let p = 0; p < total; p++) {
+          ctx.beginPath();
+          ctx.arc(startX + p * gap, py, 3, 0, TAU);
+          ctx.fillStyle = p < st.step ? th.glow : 'rgba(255,255,255,0.22)';
+          ctx.fill();
+        }
+      }
       ctx.restore();
     });
     if (f.on && visFront > 0 && visFront < 1) { // visible fog front edge
