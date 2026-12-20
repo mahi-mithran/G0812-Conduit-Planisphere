@@ -150,6 +150,12 @@ export class Renderer {
     this.indicators(s, th);
     ctx.restore();
     this.drawParts();
+    if (s.scene === 'paused') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(2, 5, 12, 0.45)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
     if (this.canvas.style) this.canvas.style.cursor = s.drag ? 'grabbing' : (s.hover !== null && s.hover !== undefined ? 'grab' : 'default');
   }
 

@@ -53,5 +53,9 @@ body[data-scene="menu"] #touch, body[data-scene="menu"] #objective { visibility:
 .lvl-card strong { color: var(--ink); font-size: 0.88rem; }
 .lvl-card span { color: var(--muted); font-size: 0.76rem; font-family: var(--mono); }
 .lvl-card.cleared { border-color: var(--swatch, var(--accent)); background: rgba(159, 228, 255, 0.08); }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 12px 0 14px; }
+.stat-box { padding: 8px 10px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; background: rgba(255, 255, 255, 0.04); display: flex; flex-direction: column; gap: 2px; }
+.stat-box span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-box b { font-family: var(--mono); font-size: 1rem; color: var(--accent); }
 @media (max-width: 640px) { #hud { padding: 6px 8px; gap: 4px 10px; } .cell b { font-size: 1rem; } .cell.wide { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

@@ -40,6 +40,20 @@ function renderLevelSelect() {
   });
 }
 
+function renderStatGrid(hostId, items) {
+  const host = $(hostId);
+  if (!host) return;
+  host.innerHTML = '';
+  for (const [label, value] of items) {
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    const sp = document.createElement('span'); sp.textContent = label;
+    const b = document.createElement('b'); b.textContent = String(value);
+    box.append(sp, b);
+    host.append(box);
+  }
+}
+
 const ui = {
   hud(s) {
     set('hudLevel', `${s.levelIdx + 1} / ${s.levels}`);
@@ -74,6 +88,16 @@ const ui = {
       set('doneScore', s.score);
     }
     if (s.scene === 'menu') renderLevelSelect();
+    if (s.scene === 'paused') {
+      renderStatGrid('pauseStats', [
+        ['Level', `${s.levelIdx + 1} / ${s.levels}`],
+        ['Time left', mmss(s.def.time - s.time)],
+        ['Portals', `${s.asms.filter((a) => a.open).length} / ${s.asms.length}`],
+        ['Score', s.score],
+        ['Conduit', `${s.health} / ${MAX_HEALTH}`],
+        ['Exact snaps', s.exactCount],
+      ]);
+    }
     if (s.scene === 'win') set('winScore', s.score);
     const overlay = $(OVERLAYS[s.scene]);
     const btn = overlay && overlay.querySelector('button');
