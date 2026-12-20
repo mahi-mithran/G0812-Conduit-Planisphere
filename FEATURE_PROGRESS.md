@@ -24,9 +24,9 @@
 | 13 | Smart reset, restart, and menu confirmation modal | Done | `ae4e6e6` | 65/65 PASS |
 | 14 | Procedural Web Audio sound effects with mute toggle | Done | `4c0b68b` | 67/67 PASS |
 | 15 | Ambient celestial/substation music toggle | Done | `256fca7` | 69/69 PASS |
-| 16 | Persistent player settings with Settings overlay | Done | pending | 73/73 PASS |
-| 17 | High-score tracking and new-best celebration badge | In Progress | — | Pending |
-| 18 | Per-level completion statistics | Pending | — | Pending |
+| 16 | Persistent player settings with Settings overlay | Done | `e331cd7` | 73/73 PASS |
+| 17 | High-score tracking and new-best celebration badge | Done | pending | 75/75 PASS |
+| 18 | Per-level completion statistics | In Progress | — | Pending |
 | 19 | Achievements and milestone toast notifications | Pending | — | Pending |
 | 20 | Keyboard accessibility, direct wheel keys, and focus trapping | Pending | — | Pending |
 | 21 | Enhanced mobile and touch controls with hold-to-spin | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 16 / 25
-- **Current Feature:** 17/25 — High-score tracking and new-best celebration badge
-- **Next Action:** Implement, test, commit `feat(17/25)`, and push.
+- **Completed:** 17 / 25
+- **Current Feature:** 18/25 — Per-level completion statistics
+- **Next Action:** Implement, test, commit `feat(18/25)`, and push.

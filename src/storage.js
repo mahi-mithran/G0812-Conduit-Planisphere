@@ -54,3 +54,12 @@ export function clearData(store = globalThis.localStorage) {
   } catch { /* ignore */ }
   return createDefaultData();
 }
+
+export function recordHighScore(data, score) {
+  const clean = Math.max(0, Math.floor(Number(score) || 0));
+  if (clean > data.highScore) {
+    data.highScore = clean;
+    return true;
+  }
+  return false;
+}

@@ -3,7 +3,7 @@ import { Game, MAX_HEALTH, AUTO_ADVANCE } from './game.js';
 import { LEVELS } from './levels.js';
 import { Renderer } from './renderer.js';
 import { AudioEngine } from './audio.js';
-import { loadData, saveData, clearData } from './storage.js';
+import { loadData, saveData, clearData, recordHighScore } from './storage.js';
 import { createInput } from './input.js';
 import { coverOf } from './fog.js';
 
@@ -84,13 +84,25 @@ const ui = {
     if (typeof audio !== 'undefined' && audio) audio.setTheme(s.def.theme.key);
     for (const [scene, id] of Object.entries(OVERLAYS)) $(id).hidden = scene !== s.scene || ((helpOpen || settingsOpen || pendingConfirm) && scene === 'paused');
     $('objective').textContent = s.def.hint;
-    if (s.scene === 'over') { set('overReason', REASONS[s.over]); set('overScore', s.score); }
+    if (s.scene === 'over') {
+      const isNew = recordHighScore(saved, s.score);
+      if (isNew) persist();
+      set('overReason', REASONS[s.over]);
+      set('overScore', s.score);
+      $('overBestBadge').hidden = !isNew;
+      set('overBest', `Best score: ${saved.highScore}`);
+    }
     if (s.scene === 'levelDone') {
+      if (recordHighScore(saved, s.score)) persist();
       set('doneTitle', `${s.def.name} complete`);
       set('doneBonus', `Time +${s.summary.timeBonus} · Conduit +${s.summary.healthBonus} · Exact snaps ${s.summary.exact}`);
       set('doneScore', s.score);
     }
-    if (s.scene === 'menu') renderLevelSelect();
+    if (s.scene === 'menu') {
+      renderLevelSelect();
+      $('menuBest').hidden = saved.highScore <= 0;
+      set('menuBest', `Best score: ${saved.highScore}`);
+    }
     if (s.scene === 'paused') {
       renderStatGrid('pauseStats', [
         ['Level', `${s.levelIdx + 1} / ${s.levels}`],
@@ -101,7 +113,13 @@ const ui = {
         ['Exact snaps', s.exactCount],
       ]);
     }
-    if (s.scene === 'win') set('winScore', s.score);
+    if (s.scene === 'win') {
+      const isNew = recordHighScore(saved, s.score);
+      if (isNew) persist();
+      set('winScore', s.score);
+      $('winBestBadge').hidden = !isNew;
+      set('winBest', `Best score: ${saved.highScore}`);
+    }
     const overlay = $(OVERLAYS[s.scene]);
     const btn = overlay && overlay.querySelector('button');
     if (btn) btn.focus();

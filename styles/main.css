@@ -60,6 +60,7 @@ body[data-scene="menu"] #touch, body[data-scene="menu"] #objective { visibility:
 .settings-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
 .toggle-row { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: var(--ink); cursor: pointer; }
 .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 99px; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: #05090f; background: var(--accent); vertical-align: middle; }
 body[data-reduced="true"] * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 @media (max-width: 640px) { #hud { padding: 6px 8px; gap: 4px 10px; } .cell b { font-size: 1rem; } .cell.wide { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
