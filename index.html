@@ -52,6 +52,7 @@
     <h1 id="menuTitle">Conduit Planisphere</h1>
     <p class="lead">Spin the star-wheel masks until their windows line up and the revealed stars match the far-side indicator. Hold the pattern and a sky portal opens. Beat the fog, dodge the surges, open every portal.</p>
     <button class="primary" data-action="start">Start</button>
+    <button data-action="settings">Settings</button>
     <div id="levelSelect" class="level-select" aria-label="Select level"></div>
     <div class="controls">
       <h2>Controls</h2>
@@ -89,10 +90,27 @@
   </div>
 </section>
 
+<section id="settings" class="overlay" aria-labelledby="settingsTitle" hidden>
+  <div class="panel">
+    <h2 id="settingsTitle">Settings</h2>
+    <div class="settings-list">
+      <label class="toggle-row"><input id="setSfx" type="checkbox"> Sound effects (M)</label>
+      <label class="toggle-row"><input id="setMusic" type="checkbox"> Ambient music</label>
+      <label class="toggle-row"><input id="setReduced" type="checkbox"> Reduced motion</label>
+      <label class="toggle-row"><input id="setConfirm" type="checkbox"> Confirm reset / restart</label>
+      <label class="toggle-row"><input id="setTutorial" type="checkbox"> Show Level 1 tutorial</label>
+    </div>
+    <p class="muted-note">Settings, high scores, stats, and achievements are saved locally in your browser.</p>
+    <button class="primary" data-action="closeSettings">Done</button>
+    <button data-action="clearData">Clear saved data</button>
+  </div>
+</section>
+
 <section id="pause" class="overlay" aria-labelledby="pauseTitle" hidden>
   <div class="panel"><h2 id="pauseTitle">Paused</h2><p>Spinning, fog and surges are frozen.</p>
     <div id="pauseStats" class="stats-grid" aria-label="Current level statistics"></div>
     <button class="primary" data-action="resume">Resume</button>
+    <button data-action="settings">Settings</button>
     <button data-action="help">Controls</button>
     <button data-action="reset">Reset level</button><button data-action="menu">Menu</button></div>
 </section>

@@ -3,6 +3,7 @@ import { Game, MAX_HEALTH, AUTO_ADVANCE } from './game.js';
 import { LEVELS } from './levels.js';
 import { Renderer } from './renderer.js';
 import { AudioEngine } from './audio.js';
+import { loadData, saveData, clearData } from './storage.js';
 import { createInput } from './input.js';
 import { coverOf } from './fog.js';
 
@@ -81,7 +82,7 @@ const ui = {
     document.body.dataset.theme = s.def.theme.key;
     document.body.dataset.scene = s.scene;
     if (typeof audio !== 'undefined' && audio) audio.setTheme(s.def.theme.key);
-    for (const [scene, id] of Object.entries(OVERLAYS)) $(id).hidden = scene !== s.scene || ((helpOpen || pendingConfirm) && scene === 'paused');
+    for (const [scene, id] of Object.entries(OVERLAYS)) $(id).hidden = scene !== s.scene || ((helpOpen || settingsOpen || pendingConfirm) && scene === 'paused');
     $('objective').textContent = s.def.hint;
     if (s.scene === 'over') { set('overReason', REASONS[s.over]); set('overScore', s.score); }
     if (s.scene === 'levelDone') {
@@ -110,6 +111,23 @@ const ui = {
 const canvas = $('board');
 const renderer = new Renderer(canvas);
 const audio = new AudioEngine();
+let saved = loadData();
+const persist = () => saveData(saved);
+const applySettings = () => {
+  const st = saved.settings;
+  audio.setSfxEnabled(st.sfx);
+  audio.setMusicEnabled(st.music);
+  confirmEnabled = !!st.confirmReset;
+  document.body.dataset.reduced = st.reducedMotion ? 'true' : 'false';
+  renderer.setReducedMotionOverride(st.reducedMotion);
+  if (game) game.state.tutorialDismissed = !!st.tutorialDismissed;
+  $('setSfx').checked = !!st.sfx;
+  $('setMusic').checked = !!st.music;
+  $('setReduced').checked = !!st.reducedMotion;
+  $('setConfirm').checked = !!st.confirmReset;
+  $('setTutorial').checked = !st.tutorialDismissed;
+  syncAudioHud();
+};
 const syncAudioHud = () => {
   const b = $('hudSfx');
   if (b) {
@@ -124,6 +142,8 @@ const syncAudioHud = () => {
 };
 let helpOpen = false;
 let helpPausedGame = false;
+let settingsOpen = false;
+let settingsPausedGame = false;
 let pendingConfirm = null;
 let confirmPausedGame = false;
 let confirmEnabled = true;
@@ -175,15 +195,48 @@ function setHelp(open) {
   }
 }
 
+function setSettings(open) {
+  settingsOpen = open;
+  $('settings').hidden = !open;
+  if (open) {
+    applySettings();
+    if (game.state.scene === 'playing') { settingsPausedGame = true; game.pause(); }
+    $('pause').hidden = true;
+    const b = $('settings').querySelector('input, button');
+    if (b) b.focus();
+  } else {
+    if (settingsPausedGame) { settingsPausedGame = false; game.resume(); }
+    else if (game.state.scene === 'paused') $('pause').hidden = false;
+  }
+}
+
 game = new Game({ renderer, ui, audio });
-syncAudioHud();
+applySettings();
+for (const [id, key, invert] of [
+  ['setSfx', 'sfx', false],
+  ['setMusic', 'music', false],
+  ['setReduced', 'reducedMotion', false],
+  ['setConfirm', 'confirmReset', false],
+  ['setTutorial', 'tutorialDismissed', true],
+]) {
+  $(id).addEventListener('change', (e) => {
+    saved.settings[key] = invert ? !e.target.checked : !!e.target.checked;
+    applySettings();
+    persist();
+  });
+}
 createInput({
   root: document.body,
   canvas,
   onAction: (a) => {
     audio.unlock();
-    if (a.type === 'toggleSfx') { audio.setSfxEnabled(!audio.sfxEnabled); syncAudioHud(); return; }
-    if (a.type === 'toggleMusic') { audio.setMusicEnabled(!audio.musicEnabled); syncAudioHud(); return; }
+    if (a.type === 'toggleSfx') { saved.settings.sfx = !saved.settings.sfx; applySettings(); persist(); return; }
+    if (a.type === 'toggleMusic') { saved.settings.music = !saved.settings.music; applySettings(); persist(); return; }
+    if (a.type === 'settings') { setSettings(!settingsOpen); return; }
+    if (a.type === 'closeSettings') { setSettings(false); return; }
+    if (a.type === 'clearData') { saved = clearData(); applySettings(); renderLevelSelect(); return; }
+    if (settingsOpen && a.type === 'pause') { setSettings(false); return; }
+    if (a.type === 'dismissTutorial') { saved.settings.tutorialDismissed = true; persist(); }
     if (a.type === 'select' || a.type === 'spin' || a.type === 'wheel') audio.playAction(a.type === 'select' ? 'select' : 'spin');
     if (a.type === 'confirmYes') { closeConfirm(true); return; }
     if (a.type === 'confirmNo') { closeConfirm(false); return; }
@@ -208,7 +261,7 @@ createInput({
     }
     game.handleAction(a);
   },
-  canCapture: () => !helpOpen && !pendingConfirm && game.state.scene === 'playing',
+  canCapture: () => !helpOpen && !settingsOpen && !pendingConfirm && game.state.scene === 'playing',
 });
 window.addEventListener('resize', () => renderer.resize());
 if (typeof ResizeObserver === 'function') new ResizeObserver(() => renderer.resize()).observe(canvas);

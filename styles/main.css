@@ -57,5 +57,9 @@ body[data-scene="menu"] #touch, body[data-scene="menu"] #objective { visibility:
 .stat-box { padding: 8px 10px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; background: rgba(255, 255, 255, 0.04); display: flex; flex-direction: column; gap: 2px; }
 .stat-box span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .stat-box b { font-family: var(--mono); font-size: 1rem; color: var(--accent); }
+.settings-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.toggle-row { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: var(--ink); cursor: pointer; }
+.toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+body[data-reduced="true"] * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 @media (max-width: 640px) { #hud { padding: 6px 8px; gap: 4px 10px; } .cell b { font-size: 1rem; } .cell.wide { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

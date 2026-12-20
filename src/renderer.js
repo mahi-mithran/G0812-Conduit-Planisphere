@@ -11,7 +11,9 @@ const polar = (r, a) => [r * Math.cos(rad(a - 90)), r * Math.sin(rad(a - 90))];
 export class Renderer {
   constructor(canvas) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
-    this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.systemReduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.reducedOverride = null;
+    this.reduced = this.systemReduced;
     this.parts = []; this.shake = 0; this.t = 0; this.lay = []; this.strip = 90; this.sky = null; this.skyId = -1;
     this.starGlow = new Map();
     this.visFogFront = null;
@@ -24,6 +26,10 @@ export class Renderer {
     this.canvas.width = Math.round(this.w * d); this.canvas.height = Math.round(this.h * d);
   }
   reset() { this.parts.length = 0; this.shake = 0; this.starGlow.clear(); this.visFogFront = null; this.flushWave = 0; }
+  setReducedMotionOverride(flag) {
+    this.reducedOverride = flag === null || flag === undefined ? null : !!flag;
+    this.reduced = this.reducedOverride !== null ? this.reducedOverride : this.systemReduced;
+  }
 
   layout(def) {
     const strip = Math.max(70, Math.min(130, this.h * 0.2)), cw = this.w / def.cols, ch = (this.h - strip - 26) / def.rows;
