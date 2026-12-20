@@ -36,7 +36,7 @@ export class Game {
     const s = this.state, def = this.levels[i];
     Object.assign(s, {
       levelIdx: i, def, wheels: createWheels(def), asms: createAsms(def), fog: createFog(def), surges: createSurges(def),
-      sel: 0, hover: null, drag: null, events: [], time: 0, advance: 0, holdAdvance: false, over: null, exactCount: 0, summary: null,
+      sel: 0, hover: null, drag: null, events: [], time: 0, advance: 0, holdAdvance: false, over: null, exactCount: 0, dodgeCount: 0, flushCount: 0, summary: null,
       tutorialStep: i === 0 && !s.tutorialDismissed ? 0 : -1,
       scene: 'playing', levelStartScore: s.score, levelStartHealth: s.health,
     });
@@ -155,6 +155,10 @@ export class Game {
     if (this.renderer && (s.scene === 'playing' || s.scene === 'levelDone' || s.scene === 'win')) this.renderer.update(dt, s);
     if (this.renderer) for (const e of s.events) this.renderer.handle(e, s);
     if (this.audio) for (const e of s.events) this.audio.handle(e, s);
+    for (const e of s.events) {
+      if (e.type === 'fizzle') s.dodgeCount += 1;
+      else if (e.type === 'flush') s.flushCount += 1;
+    }
     s.events.length = 0;
     this.sync();
   }
@@ -165,7 +169,16 @@ export class Game {
     const s = this.state;
     const timeBonus = Math.max(0, Math.floor(s.def.time - s.time)) * TIME_BONUS, healthBonus = s.health * HEALTH_BONUS;
     s.score += timeBonus + healthBonus;
-    s.summary = { timeBonus, healthBonus, exact: s.exactCount };
+    s.summary = {
+      timeBonus,
+      healthBonus,
+      exact: s.exactCount,
+      dodges: s.dodgeCount,
+      flushes: s.flushCount,
+      elapsed: s.time,
+      levelScore: s.score - s.levelStartScore,
+      health: s.health,
+    };
     s.drag = null;
     if (s.levelIdx >= this.levels.length - 1) { s.scene = 'win'; s.events.push({ type: 'win' }); }
     else { s.scene = 'levelDone'; s.advance = AUTO_ADVANCE; s.events.push({ type: 'levelDone' }); }

@@ -63,3 +63,23 @@ export function recordHighScore(data, score) {
   }
   return false;
 }
+
+export function recordLevelResult(data, levelId, stats) {
+  const key = String(levelId);
+  const prev = data.levels[key] || { cleared: false, bestScore: 0, bestTime: null, bestHealth: 0, exactSnaps: 0, dodges: 0, flushes: 0, clears: 0 };
+  const elapsed = Math.max(0, Number(stats.elapsed) || 0);
+  const levelScore = Math.max(0, Math.floor(Number(stats.levelScore) || 0));
+  const health = Math.max(0, Math.floor(Number(stats.health) || 0));
+  const next = {
+    cleared: true,
+    clears: (prev.clears || 0) + 1,
+    bestScore: Math.max(prev.bestScore || 0, levelScore),
+    bestTime: prev.bestTime === null ? elapsed : Math.min(prev.bestTime, elapsed),
+    bestHealth: Math.max(prev.bestHealth || 0, health),
+    exactSnaps: Math.max(prev.exactSnaps || 0, stats.exact || 0),
+    dodges: Math.max(prev.dodges || 0, stats.dodges || 0),
+    flushes: Math.max(prev.flushes || 0, stats.flushes || 0),
+  };
+  data.levels[key] = next;
+  return next;
+}

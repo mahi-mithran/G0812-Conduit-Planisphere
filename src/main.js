@@ -3,7 +3,7 @@ import { Game, MAX_HEALTH, AUTO_ADVANCE } from './game.js';
 import { LEVELS } from './levels.js';
 import { Renderer } from './renderer.js';
 import { AudioEngine } from './audio.js';
-import { loadData, saveData, clearData, recordHighScore } from './storage.js';
+import { loadData, saveData, clearData, recordHighScore, recordLevelResult } from './storage.js';
 import { createInput } from './input.js';
 import { coverOf } from './fog.js';
 
@@ -28,15 +28,18 @@ function renderLevelSelect() {
   LEVELS.forEach((lv, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'lvl-card';
+    const rec = saved && saved.levels && saved.levels[String(lv.id)];
+    b.className = rec && rec.cleared ? 'lvl-card cleared' : 'lvl-card';
     b.dataset.action = 'startLevel';
     b.dataset.dir = String(i);
     b.style.setProperty('--swatch', lv.theme.glow);
     b.setAttribute('aria-label', `Start level ${i + 1}: ${lv.name} (${lv.difficulty})`);
     const st = document.createElement('strong');
-    st.textContent = `${i + 1}. ${lv.name}`;
+    st.textContent = `${rec && rec.cleared ? '✓ ' : ''}${i + 1}. ${lv.name}`;
     const sp = document.createElement('span');
-    sp.textContent = `${lv.difficulty} · ${lv.assemblies.length}P · ${lv.wheels.length}W`;
+    sp.textContent = rec && rec.cleared && rec.bestTime !== null
+      ? `${lv.difficulty} · Best ${rec.bestTime.toFixed(1)}s`
+      : `${lv.difficulty} · ${lv.assemblies.length}P · ${lv.wheels.length}W`;
     b.append(st, sp);
     host.append(b);
   });
@@ -93,10 +96,18 @@ const ui = {
       set('overBest', `Best score: ${saved.highScore}`);
     }
     if (s.scene === 'levelDone') {
-      if (recordHighScore(saved, s.score)) persist();
+      const rec = recordLevelResult(saved, s.def.id, s.summary);
+      recordHighScore(saved, s.score);
+      persist();
       set('doneTitle', `${s.def.name} complete`);
       set('doneBonus', `Time +${s.summary.timeBonus} · Conduit +${s.summary.healthBonus} · Exact snaps ${s.summary.exact}`);
       set('doneScore', s.score);
+      renderStatGrid('doneStats', [
+        ['Clear time', `${s.summary.elapsed.toFixed(1)}s`],
+        ['Best time', `${rec.bestTime.toFixed(1)}s`],
+        ['Dodges', s.summary.dodges],
+        ['Flushes', s.summary.flushes],
+      ]);
     }
     if (s.scene === 'menu') {
       renderLevelSelect();
@@ -114,8 +125,9 @@ const ui = {
       ]);
     }
     if (s.scene === 'win') {
+      if (s.summary) recordLevelResult(saved, s.def.id, s.summary);
       const isNew = recordHighScore(saved, s.score);
-      if (isNew) persist();
+      persist();
       set('winScore', s.score);
       $('winBestBadge').hidden = !isNew;
       set('winBest', `Best score: ${saved.highScore}`);
