@@ -14,6 +14,8 @@ export class Renderer {
     this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.parts = []; this.shake = 0; this.t = 0; this.lay = []; this.strip = 90; this.sky = null; this.skyId = -1;
     this.starGlow = new Map();
+    this.visFogFront = null;
+    this.flushWave = 0;
     this.resize();
   }
   resize() {
@@ -21,7 +23,7 @@ export class Renderer {
     this.w = this.canvas.clientWidth || 900; this.h = this.canvas.clientHeight || 600; this.d = d;
     this.canvas.width = Math.round(this.w * d); this.canvas.height = Math.round(this.h * d);
   }
-  reset() { this.parts.length = 0; this.shake = 0; this.starGlow.clear(); }
+  reset() { this.parts.length = 0; this.shake = 0; this.starGlow.clear(); this.visFogFront = null; this.flushWave = 0; }
 
   layout(def) {
     const strip = Math.max(70, Math.min(130, this.h * 0.2)), cw = this.w / def.cols, ch = (this.h - strip - 26) / def.rows;
@@ -88,8 +90,12 @@ export class Renderer {
     } else if (e.type === 'fizzle' && W) {
       this.text(W.cx, W.cy - W.R * 0.4, 'Dodged', '#9fe4ff');
       this.ring(W.cx, W.cy, W.R * 0.55, W.R * 1.12, '#9fe4ff', 0.42, 2.2);
-    } else if (e.type === 'flush') this.text(this.w / 2, this.strip + 18, 'Fog flushed back', g);
-    else if (e.type === 'lose' && !this.reduced) this.shake = 10;
+    } else if (e.type === 'flush') {
+      this.text(this.w / 2, this.strip + 18, 'Fog flushed back', g);
+      this.flushWave = 1;
+    } else if (e.type === 'fogBack') {
+      this.flushWave = Math.max(this.flushWave, 0.7);
+    } else if (e.type === 'lose' && !this.reduced) this.shake = 10;
   }
 
   update(dt, s) {
@@ -100,6 +106,11 @@ export class Renderer {
     }
     for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'spark') p.vy += 110 * dt; }
     this.parts = this.parts.filter((p) => p.life > 0);
+    if (s.fog && s.fog.on) {
+      if (this.visFogFront === null || this.reduced) this.visFogFront = s.fog.front;
+      else this.visFogFront += (s.fog.front - this.visFogFront) * Math.min(1, dt * 6);
+    } else this.visFogFront = null;
+    if (this.flushWave > 0) this.flushWave = Math.max(0, this.flushWave - dt * 1.9);
     if (s.asms) {
       const rate = this.reduced ? 20 : 8;
       for (const asm of s.asms) {
@@ -279,12 +290,17 @@ export class Renderer {
 
   indicators(s, th) {
     const { ctx, w } = this, n = s.asms.length, pw = w / n, size = Math.min(pw * 0.8, this.strip * 0.86), cy = this.strip / 2;
+    const f = s.fog;
+    const visFront = f.on && this.visFogFront !== null ? this.visFogFront : f.front;
+    const visCover = (i) => (!f.on ? 0 : Math.max(0, Math.min(1, ((visFront - i / n) * n) / f.spread)));
     ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, w, this.strip);
     ctx.fillStyle = th.pipe; ctx.fillRect(0, this.strip - 2, w, 2);
     s.asms.forEach((st, i) => {
-      const cx = (i + 0.5) * pw, a = s.def.assemblies[i], cover = coverOf(s, i);
+      const cx = (i + 0.5) * pw, a = s.def.assemblies[i], cover = coverOf(s, i), vCover = visCover(i);
       ctx.save(); ctx.translate(cx, cy);
-      ctx.strokeStyle = st.open ? th.glow : th.pipe; ctx.lineWidth = 2; ctx.fillStyle = '#04070c';
+      ctx.strokeStyle = st.open ? th.glow : cover >= 0.7 ? '#ff6a4a' : th.pipe;
+      ctx.lineWidth = !st.open && cover >= 0.7 ? 3 : 2;
+      ctx.fillStyle = '#04070c';
       ctx.beginPath(); ctx.arc(0, 0, size / 2, 0, TAU); ctx.fill(); ctx.stroke();
       const k = (size / 2) * 0.82 / RINGS[2];
       if (st.open) { ctx.fillStyle = th.glow; ctx.globalAlpha = 0.35 + 0.2 * Math.sin(this.t * 3); ctx.beginPath(); ctx.arc(0, 0, size * 0.4, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
@@ -293,20 +309,34 @@ export class Renderer {
       ids.forEach((q, j) => { const [x, y] = polar(k * RINGS[q.ring], q.a); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.globalAlpha = 1;
       ctx.fillStyle = '#fff';
       for (const q of ids) { const [x, y] = polar(k * RINGS[q.ring], q.a); ctx.beginPath(); ctx.arc(x, y, Math.max(1.8, size * 0.03), 0, TAU); ctx.fill(); }
-      if (cover > 0) { // fog obscures the indicator
+      if (vCover > 0) { // smooth fog obscures the indicator
         ctx.beginPath(); ctx.arc(0, 0, size / 2 + 1, 0, TAU); ctx.clip();
-        ctx.fillStyle = th.fog; ctx.globalAlpha = Math.min(0.97, cover * 0.97); ctx.fillRect(-size / 2, -size / 2, size, size);
-        ctx.globalAlpha = cover * 0.5;
-        for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.arc(Math.sin(this.t * 0.5 + j * 1.7) * size * 0.3, (j - 1.5) * size * 0.22, size * 0.28, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = th.fog; ctx.globalAlpha = Math.min(0.97, vCover * 0.97); ctx.fillRect(-size / 2, -size / 2, size, size);
+        ctx.globalAlpha = vCover * 0.5;
+        for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.arc(Math.sin((this.reduced ? 0 : this.t * 0.5) + j * 1.7) * size * 0.3, (j - 1.5) * size * 0.22, size * 0.28, 0, TAU); ctx.fill(); }
         ctx.globalAlpha = 1;
+      }
+      if (!st.open && cover >= 0.7) { // danger pulse ring when indicator is nearly obscured
+        const p = this.reduced ? 0.85 : 0.45 + 0.5 * Math.sin(this.t * 10);
+        ctx.strokeStyle = `rgba(255, 90, 60, ${p})`; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(0, 0, size / 2 + 4, 0, TAU); ctx.stroke();
       }
       ctx.restore();
     });
-    const f = s.fog;
-    if (f.on && f.front > 0 && f.front < 1) { // visible fog front edge
-      const x = f.front * w, g = ctx.createLinearGradient(x - 60, 0, x + 6, 0);
+    if (f.on && visFront > 0 && visFront < 1) { // visible fog front edge
+      const x = visFront * w, g = ctx.createLinearGradient(x - 60, 0, x + 6, 0);
       g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, th.fog);
-      ctx.globalAlpha = 0.2; ctx.fillStyle = g; ctx.fillRect(x - 60, 0, 66, this.strip); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.24; ctx.fillStyle = g; ctx.fillRect(x - 60, 0, 66, this.strip); ctx.globalAlpha = 1;
+    }
+    if (this.flushWave > 0) { // retreating luminous flush wave
+      const wx = this.flushWave * w;
+      const wg = ctx.createLinearGradient(wx - 48, 0, wx + 48, 0);
+      wg.addColorStop(0, 'rgba(255,255,255,0)');
+      wg.addColorStop(0.5, th.glow);
+      wg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalAlpha = Math.min(0.65, this.flushWave * 0.75);
+      ctx.fillStyle = wg; ctx.fillRect(wx - 48, 0, 96, this.strip);
+      ctx.globalAlpha = 1;
     }
   }
 
