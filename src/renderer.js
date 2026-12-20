@@ -278,13 +278,47 @@ export class Renderer {
 
   arcs(s, th) {
     const { ctx, h } = this, by = h - 14, calm = this.reduced;
+    const KIND_META = {
+      kick: { label: 'KICK', color: '#ffaa44' },
+      jam: { label: 'JAM', color: '#ff5c99' },
+      damage: { label: 'DMG', color: '#ff4242' },
+    };
     for (const u of s.surges.list) {
-      const { cx, cy, R, k } = this.wheelCenter(s, u.wheel), hit = u.t / u.warn, ex = cx, ey = cy + R * (1 - BAND * (k + 0.5));
-      ctx.strokeStyle = `rgba(255,${Math.round(120 + 100 * hit)},80,${0.45 + 0.4 * Math.sin(this.t * 18)})`;
-      ctx.lineWidth = 2 + hit * 2; ctx.shadowColor = '#ff8a3a'; ctx.shadowBlur = 10; ctx.setLineDash([8, 6]);
+      const { cx, cy, R, k } = this.wheelCenter(s, u.wheel);
+      const hit = Math.max(0, Math.min(1, u.t / u.warn));
+      const rem = 1 - hit;
+      const meta = KIND_META[u.kind] || KIND_META.kick;
+      const wr = R * (1 - BAND * k);
+      const ex = cx, ey = cy + R * (1 - BAND * (k + 0.5));
+      ctx.save();
+      ctx.strokeStyle = `rgba(255,${Math.round(120 + 100 * hit)},80,${0.45 + 0.4 * Math.sin(calm ? 0 : this.t * 18)})`;
+      ctx.lineWidth = 2 + hit * 2; ctx.shadowColor = meta.color; ctx.shadowBlur = 10; ctx.setLineDash([8, 6]);
       ctx.beginPath(); ctx.moveTo(ex, by);
       for (let n = 1; n < 8; n++) ctx.lineTo(ex + (calm ? 0 : rnd(-12, 12)) * (1 - n / 8), by + ((ey - by) * n) / 8);
       ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
+
+      // Radial countdown arc around the warned wheel
+      ctx.strokeStyle = meta.color; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, wr + 6, -Math.PI / 2, -Math.PI / 2 + TAU * rem); ctx.stroke();
+
+      // Compact hazard badge showing surge type & dodge state
+      const atRisk = s.sel === u.wheel;
+      const txt = atRisk ? `⚡ ${meta.label} · DODGE` : `⚡ ${meta.label}`;
+      ctx.font = '700 11px ui-monospace, Menlo, Consolas, monospace';
+      const tw = ctx.measureText(txt).width + 14;
+      const bx = Math.max(tw / 2 + 6, Math.min(this.w - tw / 2 - 6, cx));
+      const by2 = Math.max(this.strip + 14, cy - wr - 18);
+      ctx.fillStyle = atRisk ? 'rgba(60, 10, 10, 0.92)' : 'rgba(10, 10, 18, 0.85)';
+      ctx.strokeStyle = meta.color; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx - tw / 2, by2 - 9, tw, 18, 9);
+      else ctx.rect(bx - tw / 2, by2 - 9, tw, 18);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = atRisk ? '#fff' : meta.color;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, bx, by2);
+      ctx.textBaseline = 'alphabetic';
+      ctx.restore();
     }
   }
 
