@@ -1,0 +1,41 @@
+# Conduit Planisphere — 25-Feature Improvement Progress
+
+- **Repository:** `https://github.com/mahi-mithran/G0812-Conduit-Planisphere`
+- **Branch:** `main`
+- **Starting Commit:** `b3f7075`
+- **Baseline Test Status:** `node` is not installed on this machine; full ES-module test suite ran in headless Google Chrome (V8) with real `HTMLCanvasElement` — **33 passed, 0 failed** (0 JS console errors on `index.html`).
+
+## Feature Tracker
+
+| # | Feature | Status | Commit | Tests |
+|---|---------|--------|--------|-------|
+| 01 | Wheel selection badge, angle readout, and shared-shaft highlights | Done | pending | 35/35 PASS |
+| 02 | Action pulse rings and snap feedback | In Progress | — | Pending |
+| 03 | Constellation energy flow lines | Pending | — | Pending |
+| 04 | Enhanced star illumination, cross-flare rays, and ambient twinkle | Pending | — | Pending |
+| 05 | Smooth fog transitions, flush wave, and danger pulse | Pending | — | Pending |
+| 06 | Enhanced surge warning countdown rings and hazard badges | Pending | — | Pending |
+| 07 | Wheel hover highlight and mouse-wheel stepping | Pending | — | Pending |
+| 08 | Level completion auto-advance countdown bar and pause toggle | Pending | — | Pending |
+| 09 | Level progression pills and quick level selector in menu | Pending | — | Pending |
+| 10 | Interactive Level 1 tutorial coach marks | Pending | — | Pending |
+| 11 | In-game controls and rules help overlay | Pending | — | Pending |
+| 12 | Enhanced pause screen with live run telemetry and canvas dim | Pending | — | Pending |
+| 13 | Smart reset, restart, and menu confirmation modal | Pending | — | Pending |
+| 14 | Procedural Web Audio sound effects with mute toggle | Pending | — | Pending |
+| 15 | Ambient celestial/substation music toggle | Pending | — | Pending |
+| 16 | Persistent player settings with Settings overlay | Pending | — | Pending |
+| 17 | High-score tracking and new-best celebration badge | Pending | — | Pending |
+| 18 | Per-level completion statistics | Pending | — | Pending |
+| 19 | Achievements and milestone toast notifications | Pending | — | Pending |
+| 20 | Keyboard accessibility, direct wheel keys, and focus trapping | Pending | — | Pending |
+| 21 | Enhanced mobile and touch controls with hold-to-spin | Pending | — | Pending |
+| 22 | Responsive layout, narrow mobile HUD, and safe-area insets | Pending | — | Pending |
+| 23 | Dynamic reduced-motion reactivity across CSS and canvas | Pending | — | Pending |
+| 24 | Canvas rendering performance optimizations | Pending | — | Pending |
+| 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
+
+## Current Status
+- **Completed:** 1 / 25
+- **Current Feature:** 02/25 — Action pulse rings and snap feedback
+- **Next Action:** Implement, test, commit `feat(02/25)`, and push.

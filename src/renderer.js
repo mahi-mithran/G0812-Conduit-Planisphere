@@ -117,8 +117,10 @@ export class Renderer {
   asm(s, i, th) {
     const { ctx } = this, { cx, cy, R } = this.lay[i], a = s.def.assemblies[i], st = s.asms[i];
     const W = a.masks.length, Z = R * (1 - BAND * W);
+    const hasSel = a.masks.some((m) => m.wheel === s.sel);
+    const selSharedCount = s.def.assemblies.reduce((n, asm) => n + (asm.masks.some((m) => m.wheel === s.sel) ? 1 : 0), 0);
     ctx.save(); ctx.translate(cx, cy);
-    ctx.fillStyle = '#05070b'; ctx.strokeStyle = th.pipe; ctx.lineWidth = 3;
+    ctx.fillStyle = '#05070b'; ctx.strokeStyle = hasSel && selSharedCount > 1 ? th.glow : th.pipe; ctx.lineWidth = hasSel && selSharedCount > 1 ? 4 : 3;
     ctx.beginPath(); ctx.arc(0, 0, R * 1.04, 0, TAU); ctx.fill(); ctx.stroke();
     const sky = ctx.createRadialGradient(0, 0, 2, 0, 0, Z); sky.addColorStop(0, '#0b1626'); sky.addColorStop(1, '#02050a');
     ctx.fillStyle = sky; ctx.beginPath(); ctx.arc(0, 0, R * (1 - BAND * (W - 1)), 0, TAU); ctx.fill();
@@ -162,6 +164,25 @@ export class Renderer {
       ctx.fillStyle = 'rgba(4,4,8,0.55)'; ctx.beginPath(); ctx.arc(0, 0, R * 1.04, 0, TAU); ctx.fill();
       ctx.strokeStyle = th.glow; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -R * 0.06, R * 0.07, Math.PI, 0); ctx.stroke();
       ctx.fillStyle = th.glow; ctx.fillRect(-R * 0.1, -R * 0.06, R * 0.2, R * 0.14);
+    }
+    if (hasSel && s.scene === 'playing') {
+      const sw = s.wheels[s.sel];
+      const deg = String(Math.round(sw.angle) % 360).padStart(3, '0');
+      const label = selSharedCount > 1 ? `W${s.sel + 1} · ${deg}° · SHARED` : `W${s.sel + 1} · ${deg}°`;
+      ctx.font = '600 12px ui-monospace, Menlo, Consolas, monospace';
+      const tw = ctx.measureText(label).width + 14;
+      const by = Math.min(R * 1.04 + 14, this.h - cy - 32);
+      ctx.fillStyle = 'rgba(4, 8, 16, 0.85)';
+      ctx.strokeStyle = selSharedCount > 1 ? th.glow : th.pipe;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-tw / 2, by - 9, tw, 18, 9);
+      else ctx.rect(-tw / 2, by - 9, tw, 18);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = selSharedCount > 1 ? th.glow : '#e9f2f8';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, 0, by);
+      ctx.textBaseline = 'alphabetic';
     }
     ctx.restore();
   }
