@@ -110,6 +110,7 @@ export class Game {
   handleAction(a) {
     switch (a.type) {
       case 'select': this.selectStep(a.dir); break;
+      case 'selectIndex': this.selectWheel(a.idx); break;
       case 'spin': this.spin(a.dir); break;
       case 'snap': this.snap(); break;
       case 'flush': this.flush(); break;

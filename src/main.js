@@ -84,6 +84,7 @@ const ui = {
     set('hudLevel', `${s.levelIdx + 1} / ${s.levels}`);
     set('hudScore', s.score);
     set('hudHealth', '◆'.repeat(s.health) + '◇'.repeat(MAX_HEALTH - s.health));
+    $('hudHealth').setAttribute('aria-label', `${s.health} of ${MAX_HEALTH} conduit integrity`);
     set('hudTime', mmss(s.def.time - s.time));
     set('hudPortals', `${s.asms.filter((a) => a.open).length} / ${s.asms.length} portals`);
     set('hudName', `${s.def.name} · ${s.def.difficulty}`);
@@ -269,6 +270,30 @@ function setSettings(open) {
   }
 }
 
+const announce = (msg) => {
+  const el = $('srLive');
+  if (el && el.textContent !== msg) el.textContent = msg;
+};
+const origAudioHandle = audio.handle.bind(audio);
+audio.handle = (e, s) => {
+  origAudioHandle(e, s);
+  if (e.type === 'portal') announce('Portal opened.');
+  else if (e.type === 'constellation') announce('Constellation matched.');
+  else if (e.type === 'surgeWarn') announce(`Surge warning on wheel ${e.wheel + 1}.`);
+  else if (e.type === 'surgeHit') announce(`Surge hit wheel ${e.wheel + 1}.`);
+  else if (e.type === 'fizzle') announce('Surge dodged.');
+  else if (e.type === 'flush') announce('Fog flushed back.');
+};
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return;
+  const openOverlay = [...document.querySelectorAll('.overlay')].find((el) => !el.hidden);
+  if (!openOverlay) return;
+  const focusable = [...openOverlay.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.disabled && el.offsetParent !== null);
+  if (!focusable.length) return;
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 game = new Game({ renderer, ui, audio });
 applySettings();
 for (const [id, key, invert] of [

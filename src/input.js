@@ -4,10 +4,11 @@ export function createInput({ root, canvas, onAction, canCapture = () => true })
   const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const play = canCapture();
-    if (e.code === 'Escape') { e.preventDefault(); onAction({ type: 'pause' }); return; }
+    if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); onAction({ type: 'pause' }); return; }
     if (e.code === 'KeyH') { e.preventDefault(); onAction({ type: 'help' }); return; }
     if (e.code === 'KeyM') { e.preventDefault(); onAction({ type: 'toggleSfx' }); return; }
     if (!play) return;
+    if (/^Digit[1-7]$/.test(e.code)) { e.preventDefault(); onAction({ type: 'selectIndex', idx: Number(e.code[5]) - 1 }); return; }
     const map = {
       KeyQ: ['select', -1], KeyE: ['select', 1], ArrowUp: ['select', -1], ArrowDown: ['select', 1],
       KeyA: ['spin', -1], KeyD: ['spin', 1], ArrowLeft: ['spin', -1], ArrowRight: ['spin', 1],
