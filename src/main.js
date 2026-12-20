@@ -79,7 +79,7 @@ const ui = {
   scene(s) {
     document.body.dataset.theme = s.def.theme.key;
     document.body.dataset.scene = s.scene;
-    for (const [scene, id] of Object.entries(OVERLAYS)) $(id).hidden = scene !== s.scene || (helpOpen && scene === 'paused');
+    for (const [scene, id] of Object.entries(OVERLAYS)) $(id).hidden = scene !== s.scene || ((helpOpen || pendingConfirm) && scene === 'paused');
     $('objective').textContent = s.def.hint;
     if (s.scene === 'over') { set('overReason', REASONS[s.over]); set('overScore', s.score); }
     if (s.scene === 'levelDone') {
@@ -109,7 +109,43 @@ const canvas = $('board');
 const renderer = new Renderer(canvas);
 let helpOpen = false;
 let helpPausedGame = false;
+let pendingConfirm = null;
+let confirmPausedGame = false;
+let confirmEnabled = true;
 let game;
+
+function hasLevelProgress(s) {
+  return s.time > 5 || s.exactCount > 0 || s.asms.some((a) => a.open);
+}
+function hasRunProgress(s) {
+  return s.levelIdx > 0 || s.score > 0 || hasLevelProgress(s);
+}
+function openConfirm(action, title, text) {
+  pendingConfirm = action;
+  set('confirmTitle', title);
+  set('confirmText', text);
+  if (game.state.scene === 'playing') { confirmPausedGame = true; game.pause(); }
+  $('confirm').hidden = false;
+  $('pause').hidden = true;
+  const b = $('confirm').querySelector('button');
+  if (b) b.focus();
+}
+function closeConfirm(run) {
+  const act = pendingConfirm;
+  const wasPaused = confirmPausedGame;
+  pendingConfirm = null;
+  confirmPausedGame = false;
+  $('confirm').hidden = true;
+  if (run && act) {
+    if (act === 'reset') game.resetLevel();
+    else if (act === 'restart') game.restart();
+    else if (act === 'menu') game.toMenu();
+    else game.handleAction({ type: act });
+    return;
+  }
+  if (wasPaused && game.state.scene === 'paused') game.resume();
+  else if (game.state.scene === 'paused') $('pause').hidden = false;
+}
 
 function setHelp(open) {
   helpOpen = open;
@@ -129,12 +165,30 @@ createInput({
   root: document.body,
   canvas,
   onAction: (a) => {
+    if (a.type === 'confirmYes') { closeConfirm(true); return; }
+    if (a.type === 'confirmNo') { closeConfirm(false); return; }
+    if (pendingConfirm && a.type === 'pause') { closeConfirm(false); return; }
     if (a.type === 'help') { setHelp(!helpOpen); return; }
     if (a.type === 'closeHelp') { setHelp(false); return; }
     if (helpOpen && a.type === 'pause') { setHelp(false); return; }
+    const s = game.state;
+    if (confirmEnabled && (s.scene === 'playing' || s.scene === 'paused')) {
+      if (a.type === 'reset' && hasLevelProgress(s)) {
+        openConfirm('reset', 'Reset this level?', `You will lose current progress on ${s.def.name} and return to its start.`);
+        return;
+      }
+      if (a.type === 'restart' && hasRunProgress(s)) {
+        openConfirm('restart', 'Restart full run?', `This resets score (${s.score}) and returns to Level 1.`);
+        return;
+      }
+      if (a.type === 'menu' && hasRunProgress(s)) {
+        openConfirm('menu', 'Return to menu?', 'Your current run progress will be lost.');
+        return;
+      }
+    }
     game.handleAction(a);
   },
-  canCapture: () => !helpOpen && game.state.scene === 'playing',
+  canCapture: () => !helpOpen && !pendingConfirm && game.state.scene === 'playing',
 });
 window.addEventListener('resize', () => renderer.resize());
 if (typeof ResizeObserver === 'function') new ResizeObserver(() => renderer.resize()).observe(canvas);

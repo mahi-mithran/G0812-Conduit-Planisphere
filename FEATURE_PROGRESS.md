@@ -20,9 +20,9 @@
 | 09 | Level progression pills and quick level selector in menu | Done | `da9e5e0` | 56/56 PASS |
 | 10 | Interactive Level 1 tutorial coach marks | Done | `16b6d7e` | 61/61 PASS |
 | 11 | In-game controls and rules help overlay | Done | `347b57c` | 62/62 PASS |
-| 12 | Enhanced pause screen with live run telemetry and canvas dim | Done | pending | 64/64 PASS |
-| 13 | Smart reset, restart, and menu confirmation modal | In Progress | — | Pending |
-| 14 | Procedural Web Audio sound effects with mute toggle | Pending | — | Pending |
+| 12 | Enhanced pause screen with live run telemetry and canvas dim | Done | `3f7daf2` | 64/64 PASS |
+| 13 | Smart reset, restart, and menu confirmation modal | Done | pending | 65/65 PASS |
+| 14 | Procedural Web Audio sound effects with mute toggle | In Progress | — | Pending |
 | 15 | Ambient celestial/substation music toggle | Pending | — | Pending |
 | 16 | Persistent player settings with Settings overlay | Pending | — | Pending |
 | 17 | High-score tracking and new-best celebration badge | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 12 / 25
-- **Current Feature:** 13/25 — Smart reset, restart, and menu confirmation modal
-- **Next Action:** Implement, test, commit `feat(13/25)`, and push.
+- **Completed:** 13 / 25
+- **Current Feature:** 14/25 — Procedural Web Audio sound effects with mute toggle
+- **Next Action:** Implement, test, commit `feat(14/25)`, and push.

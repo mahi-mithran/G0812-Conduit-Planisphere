@@ -95,6 +95,15 @@
     <button data-action="reset">Reset level</button><button data-action="menu">Menu</button></div>
 </section>
 
+<section id="confirm" class="overlay" aria-labelledby="confirmTitle" hidden>
+  <div class="panel">
+    <h2 id="confirmTitle">Confirm action</h2>
+    <p id="confirmText"></p>
+    <button class="primary" data-action="confirmYes">Yes, continue</button>
+    <button data-action="confirmNo">Cancel</button>
+  </div>
+</section>
+
 <section id="levelDone" class="overlay" aria-labelledby="doneTitle" hidden>
   <div class="panel"><h2 id="doneTitle">Complete</h2><p id="doneBonus"></p><p>Score <b id="doneScore">0</b></p>
     <div class="progress-wrap" aria-hidden="true"><div id="doneProgressBar" class="progress-bar"></div></div>
