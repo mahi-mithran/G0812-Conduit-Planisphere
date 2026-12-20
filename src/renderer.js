@@ -11,9 +11,16 @@ const polar = (r, a) => [r * Math.cos(rad(a - 90)), r * Math.sin(rad(a - 90))];
 export class Renderer {
   constructor(canvas) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
-    this.systemReduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.systemReduced = !!(mq && mq.matches);
     this.reducedOverride = null;
     this.reduced = this.systemReduced;
+    if (mq && typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', (e) => {
+        this.systemReduced = !!e.matches;
+        this.reduced = this.reducedOverride !== null ? this.reducedOverride : this.systemReduced;
+      });
+    }
     this.parts = []; this.shake = 0; this.t = 0; this.lay = []; this.strip = 90; this.sky = null; this.skyId = -1;
     this.starGlow = new Map();
     this.visFogFront = null;
@@ -106,9 +113,9 @@ export class Renderer {
 
   update(dt, s) {
     this.t += dt; this.shake = Math.max(0, this.shake - dt * 30);
-    if (s.scene === 'win' && Math.random() < 0.7) {
+    if (s.scene === 'win' && !this.reduced && Math.random() < 0.7) {
       const c = ['#fff3b0', '#ffb347', '#9fe4ff', '#c58bff', '#5dff8f'];
-      this.spark(rnd(0, this.w), rnd(0, this.h * 0.5), c[(Math.random() * c.length) | 0], this.reduced ? 1 : 3, 170);
+      this.spark(rnd(0, this.w), rnd(0, this.h * 0.5), c[(Math.random() * c.length) | 0], 3, 170);
     }
     for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'spark') p.vy += 110 * dt; }
     this.parts = this.parts.filter((p) => p.life > 0);
@@ -172,7 +179,7 @@ export class Renderer {
     const pipe = (x1, y1, x2, y2, lw) => {
       ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = lw + 4; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       ctx.strokeStyle = th.pipe; ctx.lineWidth = lw; ctx.stroke();
-      ctx.strokeStyle = th.glow; ctx.globalAlpha = 0.8; ctx.lineWidth = lw * 0.35; ctx.setLineDash([10, 14]); ctx.lineDashOffset = -this.t * 40; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.strokeStyle = th.glow; ctx.globalAlpha = 0.8; ctx.lineWidth = lw * 0.35; ctx.setLineDash([10, 14]); ctx.lineDashOffset = this.reduced ? 0 : -this.t * 40; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     };
     pipe(10, by, w - 10, by, 8);
     for (const { cx, cy, R } of this.lay) pipe(cx, cy + R * 1.04, cx, by, 5);
@@ -212,7 +219,7 @@ export class Renderer {
       else if (hov) { ctx.shadowColor = th.glow; ctx.shadowBlur = 6; }
       ctx.beginPath(); ctx.arc(0, 0, rk, 0, TAU); ctx.stroke(); ctx.shadowBlur = 0;
       if (wh.jam > 0) { ctx.strokeStyle = '#ff5050'; ctx.lineWidth = 4; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(0, 0, rk - R * BAND * 0.5, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-      if (s.surges.list.some((u) => u.wheel === m.wheel)) { ctx.strokeStyle = `rgba(255,90,60,${0.5 + 0.5 * Math.sin(this.t * 16)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, rk - 2, 0, TAU); ctx.stroke(); }
+      if (s.surges.list.some((u) => u.wheel === m.wheel)) { ctx.strokeStyle = `rgba(255,90,60,${this.reduced ? 0.9 : 0.5 + 0.5 * Math.sin(this.t * 16)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, rk - 2, 0, TAU); ctx.stroke(); }
     });
     // revealed stars glow; a matching pattern draws its constellation energy lines
     const match = !st.open && !st.locked && sameSet(st.revealed, targetOf(s.def, st));
@@ -261,7 +268,11 @@ export class Renderer {
     }
     if (st.open) {
       ctx.strokeStyle = th.glow; ctx.lineWidth = 3; ctx.shadowColor = th.glow; ctx.shadowBlur = 18;
-      for (let n = 0; n < 3; n++) { ctx.beginPath(); ctx.arc(0, 0, R * (0.2 + n * 0.12) + Math.sin(this.t * 2 + n) * 2, this.t * (1 + n), this.t * (1 + n) + 4); ctx.stroke(); }
+      for (let n = 0; n < 3; n++) {
+        const ph = this.reduced ? n * 1.1 : this.t * (1 + n);
+        const rr = R * (0.2 + n * 0.12) + (this.reduced ? 0 : Math.sin(this.t * 2 + n) * 2);
+        ctx.beginPath(); ctx.arc(0, 0, rr, ph, ph + 4); ctx.stroke();
+      }
       ctx.shadowBlur = 0;
     }
     if (st.locked) {
