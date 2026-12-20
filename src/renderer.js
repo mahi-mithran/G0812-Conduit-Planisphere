@@ -50,21 +50,44 @@ export class Renderer {
     }
   }
   text(x, y, str, color) { this.parts.push({ k: 'text', x, y, vx: 0, vy: -36, life: 1.4, max: 1.4, str, color }); }
+  ring(x, y, r0, r1, color, life = 0.55, lw = 3) {
+    if (this.parts.length >= MAX_PARTS) return;
+    this.parts.push({ k: 'ring', x, y, vx: 0, vy: 0, r0, r1, lw, life, max: life, color });
+  }
 
   handle(e, s) {
     const g = s.def.theme.glow, n = this.reduced ? 0.4 : 1;
     const A = e.asm !== undefined ? this.lay[e.asm] : null;
     const W = e.wheel !== undefined ? this.wheelCenter(s, e.wheel) : null;
     if (e.type === 'reveal' && A) this.spark(A.cx, A.cy, g, Math.ceil(6 * n), 80);
-    else if (e.type === 'constellation' && A) { this.text(A.cx, A.cy - A.R * 0.2, 'Constellation', g); this.spark(A.cx, A.cy, g, Math.ceil(24 * n)); }
-    else if (e.type === 'portal' && A) { this.text(A.cx, A.cy + A.R * 0.1, 'Portal open', '#fff'); this.spark(A.cx, A.cy, '#fff', Math.ceil(50 * n), 220); }
-    else if (e.type === 'snap' && W) { if (e.exact) { this.text(W.cx, W.cy - W.R * 0.5, 'Exact snap +25', '#9dffb0'); this.spark(W.cx, W.cy - W.R * 0.9, '#9dffb0', Math.ceil(8 * n)); } }
-    else if (e.type === 'surgeWarn' && W) this.text(W.cx, W.cy - W.R * 1.08, 'Surge incoming', '#ff9a5c');
+    else if (e.type === 'constellation' && A) {
+      this.text(A.cx, A.cy - A.R * 0.2, 'Constellation', g);
+      this.spark(A.cx, A.cy, g, Math.ceil(24 * n));
+      this.ring(A.cx, A.cy, A.R * 0.45, A.R * 1.25, g, 0.65, 3.5);
+    } else if (e.type === 'portal' && A) {
+      this.text(A.cx, A.cy + A.R * 0.1, 'Portal open', '#fff');
+      this.spark(A.cx, A.cy, '#fff', Math.ceil(50 * n), 220);
+      this.ring(A.cx, A.cy, A.R * 0.25, A.R * 1.45, '#fff', 0.85, 4);
+      this.ring(A.cx, A.cy, A.R * 0.1, A.R * 1.15, g, 0.7, 2.5);
+    } else if (e.type === 'snap' && W) {
+      const wr = W.R * (1 - BAND * W.k);
+      if (e.exact) {
+        this.text(W.cx, W.cy - W.R * 0.5, 'Exact snap +25', '#9dffb0');
+        this.spark(W.cx, W.cy - W.R * 0.9, '#9dffb0', Math.ceil(8 * n));
+        this.ring(W.cx, W.cy, wr * 0.92, wr * 1.16, '#9dffb0', 0.45, 3);
+      } else {
+        this.ring(W.cx, W.cy, wr * 0.96, wr * 1.08, g, 0.28, 1.8);
+      }
+    } else if (e.type === 'surgeWarn' && W) this.text(W.cx, W.cy - W.R * 1.08, 'Surge incoming', '#ff9a5c');
     else if (e.type === 'surgeHit' && W) {
       this.text(W.cx, W.cy, e.kind === 'damage' ? 'Conduit hit  -1' : e.kind === 'jam' ? 'Wheel jammed' : 'Wheel kicked', '#ff5050');
-      this.spark(W.cx, W.cy, '#ffd27a', Math.ceil(30 * n), 220); if (!this.reduced) this.shake = e.kind === 'damage' ? 14 : 8;
-    } else if (e.type === 'fizzle' && W) this.text(W.cx, W.cy - W.R * 0.4, 'Dodged', '#9fe4ff');
-    else if (e.type === 'flush') this.text(this.w / 2, this.strip + 18, 'Fog flushed back', g);
+      this.spark(W.cx, W.cy, '#ffd27a', Math.ceil(30 * n), 220);
+      this.ring(W.cx, W.cy, W.R * 0.3, W.R * 1.25, '#ff5050', 0.45, 4);
+      if (!this.reduced) this.shake = e.kind === 'damage' ? 14 : 8;
+    } else if (e.type === 'fizzle' && W) {
+      this.text(W.cx, W.cy - W.R * 0.4, 'Dodged', '#9fe4ff');
+      this.ring(W.cx, W.cy, W.R * 0.55, W.R * 1.12, '#9fe4ff', 0.42, 2.2);
+    } else if (e.type === 'flush') this.text(this.w / 2, this.strip + 18, 'Fog flushed back', g);
     else if (e.type === 'lose' && !this.reduced) this.shake = 10;
   }
 
@@ -235,9 +258,15 @@ export class Renderer {
   drawParts() {
     const { ctx } = this;
     for (const p of this.parts) {
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max));
+      const a = Math.max(0, Math.min(1, p.life / p.max));
+      ctx.globalAlpha = a;
       if (p.k === 'text') { ctx.fillStyle = p.color; ctx.font = '700 15px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.fillText(p.str, p.x, p.y); }
-      else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+      else if (p.k === 'ring') {
+        const prog = 1 - a;
+        const r = p.r0 + (p.r1 - p.r0) * (1 - (1 - prog) * (1 - prog));
+        ctx.strokeStyle = p.color; ctx.lineWidth = Math.max(0.8, p.lw * a);
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
+      } else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
   }
