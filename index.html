@@ -17,6 +17,7 @@
   <div class="cell btns">
     <button data-action="flush" aria-label="Flush conduit to push fog back"><span id="hudFog">Flush</span> (F)</button>
     <button data-action="pause" aria-label="Pause">Pause</button>
+    <button data-action="help" aria-label="Controls and rules help">?</button>
     <button data-action="reset" aria-label="Reset level">Reset level</button>
     <button data-action="restart" aria-label="Restart game">Restart</button>
     <button data-action="menu" aria-label="Return to menu">Menu</button>
@@ -62,6 +63,27 @@
         <dt>Esc</dt><dd>Pause or resume</dd>
       </dl>
     </div>
+  </div>
+</section>
+
+<section id="help" class="overlay" aria-labelledby="helpTitle" hidden>
+  <div class="panel">
+    <h2 id="helpTitle">Controls &amp; Rules</h2>
+    <p class="lead">Align every wheel's windows so only the target indicator stars shine through. Hold the matched pattern for 0.45 s to open the portal.</p>
+    <div class="controls">
+      <dl>
+        <dt>Tab, Q / E, Up / Down</dt><dd>Select wheel (1–7 jumps directly)</dd>
+        <dt>A / D, Left / Right</dt><dd>Spin selected wheel 15°</dd>
+        <dt>Drag / Scroll wheel</dt><dd>Free-spin with momentum or step over a rim</dd>
+        <dt>Space / Enter</dt><dd>Snap to grid (+25 exact snap within 4°)</dd>
+        <dt>F</dt><dd>Flush fog back (6 s cooldown)</dd>
+        <dt>H / ?</dt><dd>Toggle this help sheet</dd>
+        <dt>R</dt><dd>Reset current level</dd>
+        <dt>Esc / P</dt><dd>Pause or resume</dd>
+      </dl>
+    </div>
+    <p class="muted-note">Scoring: +100 constellation · +250 portal · +25 exact snap · +5/s left · +150/conduit left. Dodge surges by switching off the warned wheel before the arc strikes.</p>
+    <button class="primary" data-action="closeHelp">Got it</button>
   </div>
 </section>
 

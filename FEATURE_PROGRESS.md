@@ -18,9 +18,9 @@
 | 07 | Wheel hover highlight and mouse-wheel stepping | Done | `f0f5651` | 50/50 PASS |
 | 08 | Level completion auto-advance countdown bar and pause toggle | Done | `b0bfb71` | 53/53 PASS |
 | 09 | Level progression pills and quick level selector in menu | Done | `da9e5e0` | 56/56 PASS |
-| 10 | Interactive Level 1 tutorial coach marks | Done | pending | 61/61 PASS |
-| 11 | In-game controls and rules help overlay | In Progress | — | Pending |
-| 12 | Enhanced pause screen with live run telemetry and canvas dim | Pending | — | Pending |
+| 10 | Interactive Level 1 tutorial coach marks | Done | `16b6d7e` | 61/61 PASS |
+| 11 | In-game controls and rules help overlay | Done | pending | 62/62 PASS |
+| 12 | Enhanced pause screen with live run telemetry and canvas dim | In Progress | — | Pending |
 | 13 | Smart reset, restart, and menu confirmation modal | Pending | — | Pending |
 | 14 | Procedural Web Audio sound effects with mute toggle | Pending | — | Pending |
 | 15 | Ambient celestial/substation music toggle | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 10 / 25
-- **Current Feature:** 11/25 — In-game controls and rules help overlay
-- **Next Action:** Implement, test, commit `feat(11/25)`, and push.
+- **Completed:** 11 / 25
+- **Current Feature:** 12/25 — Enhanced pause screen with live run telemetry and canvas dim
+- **Next Action:** Implement, test, commit `feat(12/25)`, and push.

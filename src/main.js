@@ -65,7 +65,7 @@ const ui = {
   scene(s) {
     document.body.dataset.theme = s.def.theme.key;
     document.body.dataset.scene = s.scene;
-    for (const [scene, id] of Object.entries(OVERLAYS)) $(id).hidden = scene !== s.scene;
+    for (const [scene, id] of Object.entries(OVERLAYS)) $(id).hidden = scene !== s.scene || (helpOpen && scene === 'paused');
     $('objective').textContent = s.def.hint;
     if (s.scene === 'over') { set('overReason', REASONS[s.over]); set('overScore', s.score); }
     if (s.scene === 'levelDone') {
@@ -83,7 +83,34 @@ const ui = {
 
 const canvas = $('board');
 const renderer = new Renderer(canvas);
-const game = new Game({ renderer, ui });
-createInput({ root: document.body, canvas, onAction: (a) => game.handleAction(a), canCapture: () => game.state.scene === 'playing' });
+let helpOpen = false;
+let helpPausedGame = false;
+let game;
+
+function setHelp(open) {
+  helpOpen = open;
+  $('help').hidden = !open;
+  if (open) {
+    if (game.state.scene === 'playing') { helpPausedGame = true; game.pause(); }
+    const b = $('help').querySelector('button');
+    if (b) b.focus();
+  } else if (helpPausedGame) {
+    helpPausedGame = false;
+    game.resume();
+  }
+}
+
+game = new Game({ renderer, ui });
+createInput({
+  root: document.body,
+  canvas,
+  onAction: (a) => {
+    if (a.type === 'help') { setHelp(!helpOpen); return; }
+    if (a.type === 'closeHelp') { setHelp(false); return; }
+    if (helpOpen && a.type === 'pause') { setHelp(false); return; }
+    game.handleAction(a);
+  },
+  canCapture: () => !helpOpen && game.state.scene === 'playing',
+});
 window.addEventListener('resize', () => renderer.resize());
 if (typeof ResizeObserver === 'function') new ResizeObserver(() => renderer.resize()).observe(canvas);
