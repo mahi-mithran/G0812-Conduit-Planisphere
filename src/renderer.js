@@ -25,12 +25,19 @@ export class Renderer {
     this.starGlow = new Map();
     this.visFogFront = null;
     this.flushWave = 0;
+    this.layKey = '';
+    this.bgKey = '';
+    this.bgGrad = null;
+    this.shareKey = -1;
+    this.shareCounts = new Map();
     this.resize();
   }
   resize() {
     const d = Math.min(globalThis.devicePixelRatio || 1, 2);
     this.w = this.canvas.clientWidth || 900; this.h = this.canvas.clientHeight || 600; this.d = d;
     this.canvas.width = Math.round(this.w * d); this.canvas.height = Math.round(this.h * d);
+    this.layKey = '';
+    this.bgKey = '';
   }
   reset() { this.parts.length = 0; this.shake = 0; this.starGlow.clear(); this.visFogFront = null; this.flushWave = 0; }
   setReducedMotionOverride(flag) {
@@ -39,9 +46,19 @@ export class Renderer {
   }
 
   layout(def) {
+    const key = `${def.id}:${this.w}x${this.h}`;
+    if (this.layKey === key) return;
+    this.layKey = key;
     const strip = Math.max(70, Math.min(130, this.h * 0.2)), cw = this.w / def.cols, ch = (this.h - strip - 26) / def.rows;
     this.strip = strip;
     this.lay = def.assemblies.map((a) => ({ cx: (a.col + 0.5) * cw, cy: strip + (a.row + 0.5) * ch, R: Math.max(40, 0.47 * Math.min(cw, ch)) }));
+    if (this.shareKey !== def.id) {
+      this.shareKey = def.id;
+      this.shareCounts.clear();
+      for (const a of def.assemblies) {
+        for (const m of a.masks) this.shareCounts.set(m.wheel, (this.shareCounts.get(m.wheel) || 0) + 1);
+      }
+    }
   }
   wheelCenter(s, id) {
     this.layout(s.def);
@@ -117,8 +134,16 @@ export class Renderer {
       const c = ['#fff3b0', '#ffb347', '#9fe4ff', '#c58bff', '#5dff8f'];
       this.spark(rnd(0, this.w), rnd(0, this.h * 0.5), c[(Math.random() * c.length) | 0], 3, 170);
     }
-    for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'spark') p.vy += 110 * dt; }
-    this.parts = this.parts.filter((p) => p.life > 0);
+    let write = 0;
+    for (let i = 0; i < this.parts.length; i++) {
+      const p = this.parts[i];
+      p.life -= dt;
+      if (p.life <= 0) continue;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.k === 'spark') p.vy += 110 * dt;
+      this.parts[write++] = p;
+    }
+    this.parts.length = write;
     if (s.fog && s.fog.on) {
       if (this.visFogFront === null || this.reduced) this.visFogFront = s.fog.front;
       else this.visFogFront += (s.fog.front - this.visFogFront) * Math.min(1, dt * 6);
@@ -144,9 +169,14 @@ export class Renderer {
   draw(s) {
     const { ctx, w, h, d } = this, def = s.def, th = def.theme;
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    const bg = ctx.createRadialGradient(w / 2, h * 0.55, 20, w / 2, h / 2, Math.max(w, h) * 0.8);
-    bg.addColorStop(0, th.bg[1]); bg.addColorStop(1, th.bg[0]);
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    const bgKey = `${def.id}:${w}x${h}`;
+    if (this.bgKey !== bgKey) {
+      this.bgKey = bgKey;
+      const bg = ctx.createRadialGradient(w / 2, h * 0.55, 20, w / 2, h / 2, Math.max(w, h) * 0.8);
+      bg.addColorStop(0, th.bg[1]); bg.addColorStop(1, th.bg[0]);
+      this.bgGrad = bg;
+    }
+    ctx.fillStyle = this.bgGrad; ctx.fillRect(0, 0, w, h);
     this.layout(def);
     if (this.skyId !== def.id) { this.skyId = def.id; this.sky = Array.from({ length: 70 }, (_, i) => [((i * 97) % 100) / 100, ((i * 53 + 17) % 100) / 100, 0.6 + (i % 4) * 0.4, (i * 1.37) % TAU]); }
     ctx.fillStyle = th.star;
@@ -191,7 +221,7 @@ export class Renderer {
     const { ctx } = this, { cx, cy, R } = this.lay[i], a = s.def.assemblies[i], st = s.asms[i];
     const W = a.masks.length, Z = R * (1 - BAND * W);
     const hasSel = a.masks.some((m) => m.wheel === s.sel);
-    const selSharedCount = s.def.assemblies.reduce((n, asm) => n + (asm.masks.some((m) => m.wheel === s.sel) ? 1 : 0), 0);
+    const selSharedCount = this.shareCounts.get(s.sel) || 0;
     ctx.save(); ctx.translate(cx, cy);
     ctx.fillStyle = '#05070b'; ctx.strokeStyle = hasSel && selSharedCount > 1 ? th.glow : th.pipe; ctx.lineWidth = hasSel && selSharedCount > 1 ? 4 : 3;
     ctx.beginPath(); ctx.arc(0, 0, R * 1.04, 0, TAU); ctx.fill(); ctx.stroke();
