@@ -6,6 +6,7 @@ export function createInput({ root, canvas, onAction, canCapture = () => true })
     const play = canCapture();
     if (e.code === 'Escape') { e.preventDefault(); onAction({ type: 'pause' }); return; }
     if (e.code === 'KeyH') { e.preventDefault(); onAction({ type: 'help' }); return; }
+    if (e.code === 'KeyM') { e.preventDefault(); onAction({ type: 'toggleSfx' }); return; }
     if (!play) return;
     const map = {
       KeyQ: ['select', -1], KeyE: ['select', 1], ArrowUp: ['select', -1], ArrowDown: ['select', 1],

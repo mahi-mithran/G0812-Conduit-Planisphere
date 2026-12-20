@@ -2,6 +2,7 @@
 import { Game, MAX_HEALTH, AUTO_ADVANCE } from './game.js';
 import { LEVELS } from './levels.js';
 import { Renderer } from './renderer.js';
+import { AudioEngine } from './audio.js';
 import { createInput } from './input.js';
 import { coverOf } from './fog.js';
 
@@ -107,6 +108,14 @@ const ui = {
 
 const canvas = $('board');
 const renderer = new Renderer(canvas);
+const audio = new AudioEngine();
+const syncAudioHud = () => {
+  const b = $('hudSfx');
+  if (b) {
+    b.textContent = audio.sfxEnabled ? 'SFX' : 'Muted';
+    b.setAttribute('aria-pressed', String(audio.sfxEnabled));
+  }
+};
 let helpOpen = false;
 let helpPausedGame = false;
 let pendingConfirm = null;
@@ -160,11 +169,15 @@ function setHelp(open) {
   }
 }
 
-game = new Game({ renderer, ui });
+game = new Game({ renderer, ui, audio });
+syncAudioHud();
 createInput({
   root: document.body,
   canvas,
   onAction: (a) => {
+    audio.unlock();
+    if (a.type === 'toggleSfx') { audio.setSfxEnabled(!audio.sfxEnabled); syncAudioHud(); return; }
+    if (a.type === 'select' || a.type === 'spin' || a.type === 'wheel') audio.playAction(a.type === 'select' ? 'select' : 'spin');
     if (a.type === 'confirmYes') { closeConfirm(true); return; }
     if (a.type === 'confirmNo') { closeConfirm(false); return; }
     if (pendingConfirm && a.type === 'pause') { closeConfirm(false); return; }

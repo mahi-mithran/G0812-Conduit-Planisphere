@@ -14,8 +14,8 @@ export const HEALTH_BONUS = 150;
 export const FOG_PUSH = 0.25;
 
 export class Game {
-  constructor({ renderer = null, ui = null, raf = globalThis.requestAnimationFrame && globalThis.requestAnimationFrame.bind(globalThis), levels = LEVELS } = {}) {
-    this.levels = levels; this.renderer = renderer; this.ui = ui;
+  constructor({ renderer = null, ui = null, audio = null, raf = globalThis.requestAnimationFrame && globalThis.requestAnimationFrame.bind(globalThis), levels = LEVELS } = {}) {
+    this.levels = levels; this.renderer = renderer; this.ui = ui; this.audio = audio;
     this.last = 0; this.shownScene = null;
     this.state = { levels: levels.length, scene: 'menu', levelIdx: 0, score: 0, health: MAX_HEALTH, events: [], over: null };
     this.loadLevel(0);
@@ -154,6 +154,7 @@ export class Game {
     }
     if (this.renderer && (s.scene === 'playing' || s.scene === 'levelDone' || s.scene === 'win')) this.renderer.update(dt, s);
     if (this.renderer) for (const e of s.events) this.renderer.handle(e, s);
+    if (this.audio) for (const e of s.events) this.audio.handle(e, s);
     s.events.length = 0;
     this.sync();
   }
