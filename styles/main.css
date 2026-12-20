@@ -45,5 +45,10 @@ body[data-scene="menu"] #touch, body[data-scene="menu"] #objective { visibility:
 .progress-wrap { width: 100%; height: 6px; margin: 10px 0 6px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; }
 .progress-bar { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transition: width 0.08s linear; }
 .muted-note { font-size: 0.85rem; color: var(--muted); margin: 0 0 8px; }
+.level-select { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; margin: 12px 0 14px; }
+.lvl-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 10px; font-size: 0.85rem; text-align: left; border-left: 4px solid var(--swatch, var(--edge)); margin: 0; }
+.lvl-card strong { color: var(--ink); font-size: 0.88rem; }
+.lvl-card span { color: var(--muted); font-size: 0.76rem; font-family: var(--mono); }
+.lvl-card.cleared { border-color: var(--swatch, var(--accent)); background: rgba(159, 228, 255, 0.08); }
 @media (max-width: 640px) { #hud { padding: 6px 8px; gap: 4px 10px; } .cell b { font-size: 1rem; } .cell.wide { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

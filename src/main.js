@@ -1,5 +1,6 @@
 // Entry point: finds the DOM, builds the HUD/overlay adapter, creates the Game, attaches listeners once.
 import { Game, MAX_HEALTH, AUTO_ADVANCE } from './game.js';
+import { LEVELS } from './levels.js';
 import { Renderer } from './renderer.js';
 import { createInput } from './input.js';
 import { coverOf } from './fog.js';
@@ -13,6 +14,26 @@ const REASONS = {
   time: 'Time ran out before every portal opened.',
 };
 const mmss = (t) => { const n = Math.max(0, Math.ceil(t)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+
+function renderLevelSelect() {
+  const host = $('levelSelect');
+  host.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lvl-card';
+    b.dataset.action = 'startLevel';
+    b.dataset.dir = String(i);
+    b.style.setProperty('--swatch', lv.theme.glow);
+    b.setAttribute('aria-label', `Start level ${i + 1}: ${lv.name} (${lv.difficulty})`);
+    const st = document.createElement('strong');
+    st.textContent = `${i + 1}. ${lv.name}`;
+    const sp = document.createElement('span');
+    sp.textContent = `${lv.difficulty} · ${lv.assemblies.length}P · ${lv.wheels.length}W`;
+    b.append(st, sp);
+    host.append(b);
+  });
+}
 
 const ui = {
   hud(s) {
@@ -43,6 +64,7 @@ const ui = {
       set('doneBonus', `Time +${s.summary.timeBonus} · Conduit +${s.summary.healthBonus} · Exact snaps ${s.summary.exact}`);
       set('doneScore', s.score);
     }
+    if (s.scene === 'menu') renderLevelSelect();
     if (s.scene === 'win') set('winScore', s.score);
     const overlay = $(OVERLAYS[s.scene]);
     const btn = overlay && overlay.querySelector('button');

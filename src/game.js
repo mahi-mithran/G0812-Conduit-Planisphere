@@ -119,6 +119,7 @@ export class Game {
       case 'pause': if (this.state.scene === 'playing' || this.state.scene === 'paused') this.togglePause(); break;
       case 'reset': this.resetLevel(); break;
       case 'start': this.start(); break;
+      case 'startLevel': this.start(Math.max(0, Math.min(this.levels.length - 1, Number(a.dir) || 0))); break;
       case 'restart': this.restart(); break;
       case 'menu': this.toMenu(); break;
       case 'resume': this.resume(); break;
