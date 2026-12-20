@@ -13,6 +13,7 @@ export class Renderer {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
     this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.parts = []; this.shake = 0; this.t = 0; this.lay = []; this.strip = 90; this.sky = null; this.skyId = -1;
+    this.starGlow = new Map();
     this.resize();
   }
   resize() {
@@ -20,7 +21,7 @@ export class Renderer {
     this.w = this.canvas.clientWidth || 900; this.h = this.canvas.clientHeight || 600; this.d = d;
     this.canvas.width = Math.round(this.w * d); this.canvas.height = Math.round(this.h * d);
   }
-  reset() { this.parts.length = 0; this.shake = 0; }
+  reset() { this.parts.length = 0; this.shake = 0; this.starGlow.clear(); }
 
   layout(def) {
     const strip = Math.max(70, Math.min(130, this.h * 0.2)), cw = this.w / def.cols, ch = (this.h - strip - 26) / def.rows;
@@ -99,6 +100,21 @@ export class Renderer {
     }
     for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'spark') p.vy += 110 * dt; }
     this.parts = this.parts.filter((p) => p.life > 0);
+    if (s.asms) {
+      const rate = this.reduced ? 20 : 8;
+      for (const asm of s.asms) {
+        const rev = new Set(asm.revealed);
+        const stars = s.def.assemblies[asm.idx].stars;
+        for (const st2 of stars) {
+          const key = `${asm.idx}:${st2.id}`;
+          const cur = this.starGlow.get(key) || 0;
+          const target = rev.has(st2.id) ? 1 : 0;
+          const next = cur + (target - cur) * Math.min(1, dt * rate);
+          if (next < 0.01 && target === 0) this.starGlow.delete(key);
+          else this.starGlow.set(key, next);
+        }
+      }
+    }
   }
 
   draw(s) {
@@ -108,9 +124,12 @@ export class Renderer {
     bg.addColorStop(0, th.bg[1]); bg.addColorStop(1, th.bg[0]);
     ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
     this.layout(def);
-    if (this.skyId !== def.id) { this.skyId = def.id; this.sky = Array.from({ length: 70 }, (_, i) => [((i * 97) % 100) / 100, ((i * 53 + 17) % 100) / 100, 0.6 + (i % 4) * 0.4]); }
-    ctx.fillStyle = th.star; ctx.globalAlpha = 0.25;
-    for (const [x, y, r] of this.sky) { ctx.beginPath(); ctx.arc(x * w, y * h, r, 0, TAU); ctx.fill(); }
+    if (this.skyId !== def.id) { this.skyId = def.id; this.sky = Array.from({ length: 70 }, (_, i) => [((i * 97) % 100) / 100, ((i * 53 + 17) % 100) / 100, 0.6 + (i % 4) * 0.4, (i * 1.37) % TAU]); }
+    ctx.fillStyle = th.star;
+    for (const [x, y, r, ph] of this.sky) {
+      ctx.globalAlpha = this.reduced ? 0.24 : 0.16 + 0.18 * (0.5 + 0.5 * Math.sin(this.t * 1.6 + ph));
+      ctx.beginPath(); ctx.arc(x * w, y * h, r, 0, TAU); ctx.fill();
+    }
     ctx.globalAlpha = 1;
     ctx.save();
     if (this.shake > 0) ctx.translate(rnd(-1, 1) * this.shake, rnd(-1, 1) * this.shake);
@@ -191,9 +210,21 @@ export class Renderer {
       ctx.restore();
     }
     for (const id of st.revealed) {
-      const q = a.stars[id], [x, y] = polar(R * RINGS[q.ring], q.a), g = ctx.createRadialGradient(x, y, 0, x, y, R * 0.1);
-      g.addColorStop(0, '#fff'); g.addColorStop(0.3, th.glow); g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 0.1, 0, TAU); ctx.fill();
+      const q = a.stars[id], [x, y] = polar(R * RINGS[q.ring], q.a);
+      const gl = Math.max(0.45, this.starGlow.get(`${i}:${id}`) ?? 1);
+      const pulse = this.reduced ? 1 : 0.92 + 0.12 * Math.sin(this.t * 4.5 + id * 1.4);
+      const hr = R * 0.115 * gl * pulse;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, hr);
+      g.addColorStop(0, '#fff'); g.addColorStop(0.28, th.glow); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, hr, 0, TAU); ctx.fill();
+      ctx.save();
+      ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.55 * gl; ctx.lineWidth = Math.max(1, R * 0.012);
+      const fl = R * (match ? 0.085 : 0.06) * gl * pulse;
+      ctx.beginPath();
+      ctx.moveTo(x - fl, y); ctx.lineTo(x + fl, y);
+      ctx.moveTo(x, y - fl); ctx.lineTo(x, y + fl);
+      ctx.stroke();
+      ctx.restore();
     }
     if (st.hold > 0) {
       const p = Math.min(1, st.hold / HOLD);

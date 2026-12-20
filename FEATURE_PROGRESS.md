@@ -11,9 +11,9 @@
 |---|---------|--------|--------|-------|
 | 01 | Wheel selection badge, angle readout, and shared-shaft highlights | Done | `d357942` | 35/35 PASS |
 | 02 | Action pulse rings and snap feedback | Done | `118a562` | 37/37 PASS |
-| 03 | Constellation energy flow lines | Done | pending | 38/38 PASS |
-| 04 | Enhanced star illumination, cross-flare rays, and ambient twinkle | In Progress | — | Pending |
-| 05 | Smooth fog transitions, flush wave, and danger pulse | Pending | — | Pending |
+| 03 | Constellation energy flow lines | Done | `9f1928d` | 38/38 PASS |
+| 04 | Enhanced star illumination, cross-flare rays, and ambient twinkle | Done | pending | 41/41 PASS |
+| 05 | Smooth fog transitions, flush wave, and danger pulse | In Progress | — | Pending |
 | 06 | Enhanced surge warning countdown rings and hazard badges | Pending | — | Pending |
 | 07 | Wheel hover highlight and mouse-wheel stepping | Pending | — | Pending |
 | 08 | Level completion auto-advance countdown bar and pause toggle | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 3 / 25
-- **Current Feature:** 04/25 — Enhanced star illumination, cross-flare rays, and ambient twinkle
-- **Next Action:** Implement, test, commit `feat(04/25)`, and push.
+- **Completed:** 4 / 25
+- **Current Feature:** 05/25 — Smooth fog transitions, flush wave, and danger pulse
+- **Next Action:** Implement, test, commit `feat(05/25)`, and push.
