@@ -17,9 +17,9 @@
 | 06 | Enhanced surge warning countdown rings and hazard badges | Done | `afc0575` | 46/46 PASS |
 | 07 | Wheel hover highlight and mouse-wheel stepping | Done | `f0f5651` | 50/50 PASS |
 | 08 | Level completion auto-advance countdown bar and pause toggle | Done | `b0bfb71` | 53/53 PASS |
-| 09 | Level progression pills and quick level selector in menu | Done | pending | 56/56 PASS |
-| 10 | Interactive Level 1 tutorial coach marks | In Progress | — | Pending |
-| 11 | In-game controls and rules help overlay | Pending | — | Pending |
+| 09 | Level progression pills and quick level selector in menu | Done | `da9e5e0` | 56/56 PASS |
+| 10 | Interactive Level 1 tutorial coach marks | Done | pending | 61/61 PASS |
+| 11 | In-game controls and rules help overlay | In Progress | — | Pending |
 | 12 | Enhanced pause screen with live run telemetry and canvas dim | Pending | — | Pending |
 | 13 | Smart reset, restart, and menu confirmation modal | Pending | — | Pending |
 | 14 | Procedural Web Audio sound effects with mute toggle | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 9 / 25
-- **Current Feature:** 10/25 — Interactive Level 1 tutorial coach marks
-- **Next Action:** Implement, test, commit `feat(10/25)`, and push.
+- **Completed:** 10 / 25
+- **Current Feature:** 11/25 — In-game controls and rules help overlay
+- **Next Action:** Implement, test, commit `feat(11/25)`, and push.

@@ -37,6 +37,7 @@ export class Game {
     Object.assign(s, {
       levelIdx: i, def, wheels: createWheels(def), asms: createAsms(def), fog: createFog(def), surges: createSurges(def),
       sel: 0, hover: null, drag: null, events: [], time: 0, advance: 0, holdAdvance: false, over: null, exactCount: 0, summary: null,
+      tutorialStep: i === 0 && !s.tutorialDismissed ? 0 : -1,
       scene: 'playing', levelStartScore: s.score, levelStartHealth: s.health,
     });
     if (this.renderer) this.renderer.reset();
@@ -57,10 +58,10 @@ export class Game {
   next() { if (this.state.scene === 'levelDone') { this.loadLevel(this.state.levelIdx + 1); this.sync(); } }
 
   get playing() { return this.state.scene === 'playing'; }
-  selectWheel(id) { if (this.playing && this.state.wheels[id]) this.state.sel = id; }
-  selectStep(dir) { const n = this.state.wheels.length; if (this.playing) this.state.sel = (this.state.sel + (dir < 0 ? -1 : 1) + n) % n; }
-  spin(dir) { if (this.playing) stepWheel(this.state.wheels[this.state.sel], dir); }
-  snap() { if (this.playing) this.afterSnap(this.state.sel, snapWheel(this.state.wheels[this.state.sel])); }
+  selectWheel(id) { if (this.playing && this.state.wheels[id]) { if (id !== this.state.sel && this.state.tutorialStep === 1) this.state.tutorialStep = 2; this.state.sel = id; } }
+  selectStep(dir) { const n = this.state.wheels.length; if (this.playing) { const next = (this.state.sel + (dir < 0 ? -1 : 1) + n) % n; if (next !== this.state.sel && this.state.tutorialStep === 1) this.state.tutorialStep = 2; this.state.sel = next; } }
+  spin(dir) { if (this.playing) { if (stepWheel(this.state.wheels[this.state.sel], dir) && this.state.tutorialStep === 0) this.state.tutorialStep = 1; } }
+  snap() { if (this.playing) { this.afterSnap(this.state.sel, snapWheel(this.state.wheels[this.state.sel])); if (this.state.tutorialStep >= 0 && this.state.tutorialStep < 2) this.state.tutorialStep = 2; } }
   flush() { if (this.playing) flush(this.state); }
 
   afterSnap(id, r) {
@@ -75,6 +76,7 @@ export class Game {
     const hit = this.renderer.hitWheel(this.state, x, y);
     if (!hit) return;
     const s = this.state;
+    if (hit.wheel !== s.sel && s.tutorialStep === 1) s.tutorialStep = 2;
     s.sel = hit.wheel;
     s.drag = { wheel: hit.wheel, cx: hit.cx, cy: hit.cy, last: Math.atan2(y - hit.cy, x - hit.cx) * 180 / Math.PI, t };
   }
@@ -88,7 +90,7 @@ export class Game {
     }
     const ang = Math.atan2(y - d.cy, x - d.cx) * 180 / Math.PI;
     const dt = Math.min(0.1, Math.max(0.008, (t - d.t) / 1000 || 0.016));
-    dragWheel(s.wheels[d.wheel], diff(ang, d.last), dt);
+    if (dragWheel(s.wheels[d.wheel], diff(ang, d.last), dt) && s.tutorialStep === 0) s.tutorialStep = 1;
     d.last = ang; d.t = t;
   }
   pointerLeave() { this.state.hover = null; }
@@ -125,6 +127,7 @@ export class Game {
       case 'resume': this.resume(); break;
       case 'continue': this.next(); break;
       case 'toggleAdvance': if (this.state.scene === 'levelDone') this.state.holdAdvance = !this.state.holdAdvance; break;
+      case 'dismissTutorial': this.state.tutorialDismissed = true; this.state.tutorialStep = -1; break;
       default: break;
     }
     this.sync();

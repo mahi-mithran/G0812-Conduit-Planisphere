@@ -25,6 +25,10 @@
 
 <main id="stage">
   <canvas id="board" aria-label="Planisphere trench. Drag a wheel rim to spin it, or use the keyboard." tabindex="-1"></canvas>
+  <div id="tutorial" class="tutorial-bar" role="status" aria-live="polite" hidden>
+    <span id="tutorialText"></span>
+    <button type="button" class="mini-btn" data-action="dismissTutorial" aria-label="Skip tutorial">Skip</button>
+  </div>
   <p id="objective" aria-live="polite"></p>
 </main>
 

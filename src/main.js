@@ -8,6 +8,11 @@ import { coverOf } from './fog.js';
 const $ = (id) => document.getElementById(id);
 const set = (id, v) => { const el = $(id), t = String(v); if (el.textContent !== t) el.textContent = t; };
 const OVERLAYS = { menu: 'menu', paused: 'pause', levelDone: 'levelDone', over: 'over', win: 'win' };
+const TUTORIAL_STEPS = [
+  '1/3 · Spin the selected wheel with A / D, Arrow keys, or by dragging its rim.',
+  '2/3 · Switch to the inner wheel with Tab, Q / E, Up / Down, or click it.',
+  '3/3 · Match the top indicator stars and hold still to open the portal (Space snaps).',
+];
 const REASONS = {
   health: 'The conduit was destroyed. Surges only land on the selected wheel: move your cursor off a warned wheel.',
   fog: 'Fog covered a target indicator before its constellation was revealed. Finish constellations to push fog back, or press F to flush.',
@@ -52,6 +57,10 @@ const ui = {
       set('doneCountdown', s.holdAdvance ? 'Auto-advance paused' : `Next level in ${Math.max(0, s.advance).toFixed(1)}s`);
       set('doneHoldBtn', s.holdAdvance ? 'Resume timer' : 'Pause timer');
     }
+    const tut = $('tutorial');
+    const showTut = s.scene === 'playing' && s.tutorialStep >= 0 && s.tutorialStep < TUTORIAL_STEPS.length;
+    tut.hidden = !showTut;
+    if (showTut) set('tutorialText', TUTORIAL_STEPS[s.tutorialStep]);
   },
   scene(s) {
     document.body.dataset.theme = s.def.theme.key;
