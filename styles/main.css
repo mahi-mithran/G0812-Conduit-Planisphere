@@ -10,9 +10,9 @@ body[data-theme="violet"] { --accent: #c58bff; --edge: #8a5fc4; --bg: #0e0619; }
 body[data-theme="copper"] { --accent: #ff7a4d; --edge: #c0603a; --bg: #180805; }
 body[data-theme="gold"] { --accent: #fff3b0; --edge: #e0bf5a; --bg: #17140a; }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; height: 100dvh; margin: 0; }
 body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: var(--serif); overflow: hidden; transition: background 0.6s; }
-#hud { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 14px; border-bottom: 2px solid var(--edge); background: rgba(0, 0, 0, 0.5); }
+#hud { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); border-bottom: 2px solid var(--edge); background: rgba(0, 0, 0, 0.5); }
 .cell { display: flex; flex-direction: column; min-width: 64px; }
 .cell.wide { flex: 1; min-width: 120px; }
 .cell.btns { flex-direction: row; gap: 6px; flex-wrap: wrap; margin-left: auto; }
@@ -30,9 +30,9 @@ button.primary { background: var(--accent); color: #05090f; border-color: var(--
 .tutorial-bar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: min(560px, calc(100% - 20px)); padding: 7px 12px; background: rgba(4, 12, 24, 0.9); border: 1.5px solid var(--accent); border-radius: 99px; box-shadow: 0 0 18px rgba(0, 0, 0, 0.65); font-size: 0.88rem; color: var(--ink); z-index: 4; }
 .tutorial-bar[hidden] { display: none; }
 .mini-btn { padding: 3px 10px; font-size: 0.78rem; border-radius: 99px; flex-shrink: 0; }
-#touch { display: none; justify-content: space-between; align-items: center; padding: 8px 14px; gap: 10px; background: rgba(0, 0, 0, 0.55); }
+#touch { display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 8px max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); gap: 8px 10px; background: rgba(0, 0, 0, 0.55); }
 .pad { display: flex; gap: 6px; }
-.pad button { min-width: 56px; height: 52px; font-size: 1.05rem; }
+.pad button { min-width: 52px; height: 48px; font-size: 0.98rem; padding: 6px 10px; }
 @media (pointer: coarse) { #touch { display: flex; } #objective { display: none; } }
 body[data-scene="menu"] #touch, body[data-scene="menu"] #objective { visibility: hidden; }
 .overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(2, 4, 8, 0.74); overflow: auto; }
@@ -66,5 +66,23 @@ body[data-scene="menu"] #touch, body[data-scene="menu"] #objective { visibility:
 .toast strong { display: block; color: var(--accent); font-family: var(--mono); font-size: 0.8rem; margin-bottom: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 body[data-reduced="true"] * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-@media (max-width: 640px) { #hud { padding: 6px 8px; gap: 4px 10px; } .cell b { font-size: 1rem; } .cell.wide { display: none; } }
+@media (max-width: 640px) {
+  #hud { padding: max(6px, env(safe-area-inset-top)) 8px 6px; gap: 4px 8px; }
+  .cell { min-width: 52px; }
+  .cell b { font-size: 0.95rem; }
+  .cell.wide { display: none; }
+  .cell.btns { gap: 4px; }
+  .cell.btns button { padding: 5px 8px; font-size: 0.8rem; }
+  .panel { padding: 18px 16px; }
+  .controls dl { grid-template-columns: 1fr; gap: 2px 0; }
+  .controls dd { margin-bottom: 4px; }
+  #objective { font-size: 0.8rem; bottom: 28px; max-width: calc(100% - 16px); }
+}
+@media (max-height: 540px) {
+  #hud { padding-top: 4px; padding-bottom: 4px; }
+  .lbl { font-size: 0.68rem; }
+  .cell b { font-size: 0.9rem; }
+  .panel { padding: 16px 18px; }
+  #objective { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
