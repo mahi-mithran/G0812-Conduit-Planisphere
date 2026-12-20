@@ -36,7 +36,7 @@ export class Game {
     const s = this.state, def = this.levels[i];
     Object.assign(s, {
       levelIdx: i, def, wheels: createWheels(def), asms: createAsms(def), fog: createFog(def), surges: createSurges(def),
-      sel: 0, drag: null, events: [], time: 0, advance: 0, over: null, exactCount: 0, summary: null,
+      sel: 0, hover: null, drag: null, events: [], time: 0, advance: 0, over: null, exactCount: 0, summary: null,
       scene: 'playing', levelStartScore: s.score, levelStartHealth: s.health,
     });
     if (this.renderer) this.renderer.reset();
@@ -80,11 +80,23 @@ export class Game {
   }
   pointerMove(x, y, t = 0) {
     const s = this.state, d = s.drag;
-    if (!d || !this.playing) return;
+    if (!this.playing) { s.hover = null; return; }
+    if (!d) {
+      const hit = this.renderer ? this.renderer.hitWheel(s, x, y) : null;
+      s.hover = hit ? hit.wheel : null;
+      return;
+    }
     const ang = Math.atan2(y - d.cy, x - d.cx) * 180 / Math.PI;
     const dt = Math.min(0.1, Math.max(0.008, (t - d.t) / 1000 || 0.016));
     dragWheel(s.wheels[d.wheel], diff(ang, d.last), dt);
     d.last = ang; d.t = t;
+  }
+  pointerLeave() { this.state.hover = null; }
+  wheelScroll(x, y, deltaY) {
+    if (!this.playing || !deltaY) return;
+    const hit = this.renderer ? this.renderer.hitWheel(this.state, x, y) : null;
+    if (hit) this.state.sel = hit.wheel;
+    this.spin(deltaY > 0 ? 1 : -1);
   }
   pointerUp() {
     const s = this.state, d = s.drag;
@@ -101,6 +113,8 @@ export class Game {
       case 'flush': this.flush(); break;
       case 'pointerDown': this.pointerDown(a.x, a.y, a.t); break;
       case 'pointerMove': this.pointerMove(a.x, a.y, a.t); break;
+      case 'pointerLeave': this.pointerLeave(); break;
+      case 'wheel': this.wheelScroll(a.x, a.y, a.deltaY); break;
       case 'pointerUp': this.pointerUp(); break;
       case 'pause': if (this.state.scene === 'playing' || this.state.scene === 'paused') this.togglePause(); break;
       case 'reset': this.resetLevel(); break;

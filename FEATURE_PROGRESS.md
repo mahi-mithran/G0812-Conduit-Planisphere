@@ -14,9 +14,9 @@
 | 03 | Constellation energy flow lines | Done | `9f1928d` | 38/38 PASS |
 | 04 | Enhanced star illumination, cross-flare rays, and ambient twinkle | Done | `0328d6e` | 41/41 PASS |
 | 05 | Smooth fog transitions, flush wave, and danger pulse | Done | `930b66a` | 44/44 PASS |
-| 06 | Enhanced surge warning countdown rings and hazard badges | Done | pending | 46/46 PASS |
-| 07 | Wheel hover highlight and mouse-wheel stepping | In Progress | — | Pending |
-| 08 | Level completion auto-advance countdown bar and pause toggle | Pending | — | Pending |
+| 06 | Enhanced surge warning countdown rings and hazard badges | Done | `afc0575` | 46/46 PASS |
+| 07 | Wheel hover highlight and mouse-wheel stepping | Done | pending | 50/50 PASS |
+| 08 | Level completion auto-advance countdown bar and pause toggle | In Progress | — | Pending |
 | 09 | Level progression pills and quick level selector in menu | Pending | — | Pending |
 | 10 | Interactive Level 1 tutorial coach marks | Pending | — | Pending |
 | 11 | In-game controls and rules help overlay | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 6 / 25
-- **Current Feature:** 07/25 — Wheel hover highlight and mouse-wheel stepping
-- **Next Action:** Implement, test, commit `feat(07/25)`, and push.
+- **Completed:** 7 / 25
+- **Current Feature:** 08/25 — Level completion auto-advance countdown bar and pause toggle
+- **Next Action:** Implement, test, commit `feat(08/25)`, and push.

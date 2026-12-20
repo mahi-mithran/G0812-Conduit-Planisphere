@@ -22,7 +22,13 @@ export function createInput({ root, canvas, onAction, canCapture = () => true })
   };
   const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp }; };
   const down = (e) => { dragging = true; if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ } } onAction({ type: 'pointerDown', ...pos(e) }); };
-  const move = (e) => { if (dragging) onAction({ type: 'pointerMove', ...pos(e) }); };
+  const move = (e) => onAction({ type: 'pointerMove', ...pos(e) });
+  const leave = () => { if (!dragging) onAction({ type: 'pointerLeave' }); };
+  const wheel = (e) => {
+    if (!canCapture()) return;
+    e.preventDefault();
+    onAction({ type: 'wheel', ...pos(e), deltaY: e.deltaY });
+  };
   const up = () => { if (dragging) { dragging = false; onAction({ type: 'pointerUp' }); } };
   const click = (e) => {
     const b = e.target.closest && e.target.closest('[data-action]');
@@ -33,6 +39,8 @@ export function createInput({ root, canvas, onAction, canCapture = () => true })
   window.addEventListener('keydown', onKey);
   canvas.addEventListener('pointerdown', down);
   canvas.addEventListener('pointermove', move);
+  canvas.addEventListener('pointerleave', leave);
+  canvas.addEventListener('wheel', wheel, { passive: false });
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   root.addEventListener('click', click);
@@ -40,6 +48,7 @@ export function createInput({ root, canvas, onAction, canCapture = () => true })
     destroy() {
       window.removeEventListener('keydown', onKey);
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
+      canvas.removeEventListener('pointerleave', leave); canvas.removeEventListener('wheel', wheel);
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);
       root.removeEventListener('click', click);
     },

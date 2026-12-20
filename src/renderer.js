@@ -150,6 +150,7 @@ export class Renderer {
     this.indicators(s, th);
     ctx.restore();
     this.drawParts();
+    if (this.canvas.style) this.canvas.style.cursor = s.drag ? 'grabbing' : (s.hover !== null && s.hover !== undefined ? 'grab' : 'default');
   }
 
   trench(s, th) {
@@ -181,7 +182,7 @@ export class Renderer {
     ctx.fillStyle = th.star;
     for (const st2 of a.stars) { const [x, y] = polar(R * RINGS[st2.ring], st2.a); ctx.beginPath(); ctx.arc(x, y, Math.max(2, R * 0.025), 0, TAU); ctx.fill(); }
     a.masks.forEach((m, k) => {
-      const wh = s.wheels[m.wheel], rk = R * (1 - BAND * k), sel = s.sel === m.wheel;
+      const wh = s.wheels[m.wheel], rk = R * (1 - BAND * k), sel = s.sel === m.wheel, hov = s.hover === m.wheel && !sel;
       ctx.save(); ctx.rotate(rad(wh.angle));
       ctx.fillStyle = th.mask; ctx.beginPath(); ctx.arc(0, 0, rk, 0, TAU);
       for (const win of m.windows) {
@@ -193,8 +194,10 @@ export class Renderer {
       for (let n = 0; n < 24; n++) { const [x1, y1] = polar(rk - 1, n * 15), [x2, y2] = polar(rk - R * BAND * (n % 6 === 0 ? 0.75 : 0.4), n * 15); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
       ctx.fillStyle = th.glow; ctx.beginPath(); ctx.arc(0, -(rk - R * BAND * 0.5), Math.max(2, R * 0.03), 0, TAU); ctx.fill(); // zero marker
       ctx.restore();
-      ctx.lineWidth = sel ? 3.5 : 1.5; ctx.strokeStyle = sel ? '#fff' : th.pipe;
+      ctx.lineWidth = sel ? 3.5 : hov ? 2.5 : 1.5;
+      ctx.strokeStyle = sel ? '#fff' : hov ? th.glow : th.pipe;
       if (sel) { ctx.shadowColor = th.glow; ctx.shadowBlur = 12; }
+      else if (hov) { ctx.shadowColor = th.glow; ctx.shadowBlur = 6; }
       ctx.beginPath(); ctx.arc(0, 0, rk, 0, TAU); ctx.stroke(); ctx.shadowBlur = 0;
       if (wh.jam > 0) { ctx.strokeStyle = '#ff5050'; ctx.lineWidth = 4; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(0, 0, rk - R * BAND * 0.5, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
       if (s.surges.list.some((u) => u.wheel === m.wheel)) { ctx.strokeStyle = `rgba(255,90,60,${0.5 + 0.5 * Math.sin(this.t * 16)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, rk - 2, 0, TAU); ctx.stroke(); }
