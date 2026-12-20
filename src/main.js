@@ -80,6 +80,7 @@ const ui = {
   scene(s) {
     document.body.dataset.theme = s.def.theme.key;
     document.body.dataset.scene = s.scene;
+    if (typeof audio !== 'undefined' && audio) audio.setTheme(s.def.theme.key);
     for (const [scene, id] of Object.entries(OVERLAYS)) $(id).hidden = scene !== s.scene || ((helpOpen || pendingConfirm) && scene === 'paused');
     $('objective').textContent = s.def.hint;
     if (s.scene === 'over') { set('overReason', REASONS[s.over]); set('overScore', s.score); }
@@ -114,6 +115,11 @@ const syncAudioHud = () => {
   if (b) {
     b.textContent = audio.sfxEnabled ? 'SFX' : 'Muted';
     b.setAttribute('aria-pressed', String(audio.sfxEnabled));
+  }
+  const m = $('hudMusic');
+  if (m) {
+    m.textContent = audio.musicEnabled ? 'Music On' : 'Music Off';
+    m.setAttribute('aria-pressed', String(audio.musicEnabled));
   }
 };
 let helpOpen = false;
@@ -177,6 +183,7 @@ createInput({
   onAction: (a) => {
     audio.unlock();
     if (a.type === 'toggleSfx') { audio.setSfxEnabled(!audio.sfxEnabled); syncAudioHud(); return; }
+    if (a.type === 'toggleMusic') { audio.setMusicEnabled(!audio.musicEnabled); syncAudioHud(); return; }
     if (a.type === 'select' || a.type === 'spin' || a.type === 'wheel') audio.playAction(a.type === 'select' ? 'select' : 'spin');
     if (a.type === 'confirmYes') { closeConfirm(true); return; }
     if (a.type === 'confirmNo') { closeConfirm(false); return; }

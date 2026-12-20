@@ -1,8 +1,20 @@
 // Procedural Web Audio sound effects (zero dependencies, safe no-op when AudioContext is unavailable).
+const THEME_ROOTS = {
+  blue: 110,
+  amber: 123.47,
+  green: 98,
+  violet: 130.81,
+  copper: 87.31,
+  gold: 146.83,
+};
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
     this.sfxEnabled = true;
+    this.musicEnabled = false;
+    this.musicNodes = null;
+    this.themeKey = 'blue';
     this.unlocked = false;
   }
 
@@ -14,6 +26,7 @@ export class AudioEngine {
       this.ctx = new AC();
       if (this.ctx.state === 'suspended' && this.ctx.resume) this.ctx.resume().catch(() => {});
       this.unlocked = true;
+      if (this.musicEnabled) this.startMusic();
     } catch {
       this.ctx = null;
     }
@@ -21,6 +34,62 @@ export class AudioEngine {
 
   setSfxEnabled(on) {
     this.sfxEnabled = !!on;
+  }
+
+  setMusicEnabled(on) {
+    this.musicEnabled = !!on;
+    if (this.musicEnabled) this.startMusic();
+    else this.stopMusic();
+  }
+
+  setTheme(themeKey) {
+    this.themeKey = themeKey || 'blue';
+    if (!this.musicNodes || !this.ctx) return;
+    const root = THEME_ROOTS[this.themeKey] || 110;
+    const now = this.ctx.currentTime;
+    try {
+      this.musicNodes.o1.frequency.setTargetAtTime(root, now, 0.8);
+      this.musicNodes.o2.frequency.setTargetAtTime(root * 1.5, now, 0.8);
+    } catch { /* ignore */ }
+  }
+
+  startMusic() {
+    if (!this.musicEnabled || !this.ctx || this.musicNodes || this.ctx.state === 'closed') return;
+    try {
+      const root = THEME_ROOTS[this.themeKey] || 110;
+      const o1 = this.ctx.createOscillator();
+      const o2 = this.ctx.createOscillator();
+      const lfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+      const flt = this.ctx.createBiquadFilter();
+      const master = this.ctx.createGain();
+      o1.type = 'sine'; o1.frequency.value = root;
+      o2.type = 'triangle'; o2.frequency.value = root * 1.5;
+      flt.type = 'lowpass'; flt.frequency.value = 320;
+      lfo.type = 'sine'; lfo.frequency.value = 0.14;
+      lfoGain.gain.value = 110;
+      master.gain.value = 0.0001;
+      master.gain.linearRampToValueAtTime(0.032, this.ctx.currentTime + 1.2);
+      lfo.connect(lfoGain); lfoGain.connect(flt.frequency);
+      o1.connect(flt); o2.connect(flt); flt.connect(master); master.connect(this.ctx.destination);
+      o1.start(); o2.start(); lfo.start();
+      this.musicNodes = { o1, o2, lfo, master };
+    } catch {
+      this.musicNodes = null;
+    }
+  }
+
+  stopMusic() {
+    const n = this.musicNodes;
+    if (!n) return;
+    this.musicNodes = null;
+    try {
+      const now = this.ctx ? this.ctx.currentTime : 0;
+      if (this.ctx) n.master.gain.setTargetAtTime(0.0001, now, 0.15);
+      setTimeout(() => {
+        try { n.o1.stop(); n.o2.stop(); n.lfo.stop(); } catch { /* ignore */ }
+      }, 450);
+    } catch { /* ignore */ }
   }
 
   tone(freq, dur, type = 'sine', gain = 0.08, delay = 0, slideTo = null) {

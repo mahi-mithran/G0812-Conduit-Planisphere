@@ -22,9 +22,9 @@
 | 11 | In-game controls and rules help overlay | Done | `347b57c` | 62/62 PASS |
 | 12 | Enhanced pause screen with live run telemetry and canvas dim | Done | `3f7daf2` | 64/64 PASS |
 | 13 | Smart reset, restart, and menu confirmation modal | Done | `ae4e6e6` | 65/65 PASS |
-| 14 | Procedural Web Audio sound effects with mute toggle | Done | pending | 67/67 PASS |
-| 15 | Ambient celestial/substation music toggle | In Progress | — | Pending |
-| 16 | Persistent player settings with Settings overlay | Pending | — | Pending |
+| 14 | Procedural Web Audio sound effects with mute toggle | Done | `4c0b68b` | 67/67 PASS |
+| 15 | Ambient celestial/substation music toggle | Done | pending | 69/69 PASS |
+| 16 | Persistent player settings with Settings overlay | In Progress | — | Pending |
 | 17 | High-score tracking and new-best celebration badge | Pending | — | Pending |
 | 18 | Per-level completion statistics | Pending | — | Pending |
 | 19 | Achievements and milestone toast notifications | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 14 / 25
-- **Current Feature:** 15/25 — Ambient celestial/substation music toggle
-- **Next Action:** Implement, test, commit `feat(15/25)`, and push.
+- **Completed:** 15 / 25
+- **Current Feature:** 16/25 — Persistent player settings with Settings overlay
+- **Next Action:** Implement, test, commit `feat(16/25)`, and push.
