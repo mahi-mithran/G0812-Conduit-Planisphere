@@ -61,6 +61,9 @@ body[data-scene="menu"] #touch, body[data-scene="menu"] #objective { visibility:
 .toggle-row { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: var(--ink); cursor: pointer; }
 .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
 .badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 99px; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: #05090f; background: var(--accent); vertical-align: middle; }
+.toast-stack { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 20; pointer-events: none; max-width: min(300px, calc(100% - 28px)); }
+.toast { padding: 10px 14px; background: rgba(6, 14, 24, 0.95); border: 1.5px solid var(--accent); border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65); color: var(--ink); font-size: 0.85rem; }
+.toast strong { display: block; color: var(--accent); font-family: var(--mono); font-size: 0.8rem; margin-bottom: 2px; }
 body[data-reduced="true"] * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 @media (max-width: 640px) { #hud { padding: 6px 8px; gap: 4px 10px; } .cell b { font-size: 1rem; } .cell.wide { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

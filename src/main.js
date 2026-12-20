@@ -4,12 +4,15 @@ import { LEVELS } from './levels.js';
 import { Renderer } from './renderer.js';
 import { AudioEngine } from './audio.js';
 import { loadData, saveData, clearData, recordHighScore, recordLevelResult } from './storage.js';
+import { ACHIEVEMENTS, checkAchievements } from './achievements.js';
 import { createInput } from './input.js';
 import { coverOf } from './fog.js';
 
 const $ = (id) => document.getElementById(id);
 const set = (id, v) => { const el = $(id), t = String(v); if (el.textContent !== t) el.textContent = t; };
 const OVERLAYS = { menu: 'menu', paused: 'pause', levelDone: 'levelDone', over: 'over', win: 'win' };
+let saved = loadData();
+const persist = () => saveData(saved);
 const TUTORIAL_STEPS = [
   '1/3 · Spin the selected wheel with A / D, Arrow keys, or by dragging its rim.',
   '2/3 · Switch to the inner wheel with Tab, Q / E, Up / Down, or click it.',
@@ -59,6 +62,23 @@ function renderStatGrid(hostId, items) {
   }
 }
 
+const showToasts = (list) => {
+  const stack = $('toastStack');
+  if (!stack || !list.length) return;
+  for (const a of list) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    const st = document.createElement('strong');
+    st.textContent = `Milestone · ${a.title}`;
+    const tx = document.createElement('span');
+    tx.textContent = a.desc;
+    el.append(st, tx);
+    stack.append(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+};
+
+let lastAchTick = 0;
 const ui = {
   hud(s) {
     set('hudLevel', `${s.levelIdx + 1} / ${s.levels}`);
@@ -70,6 +90,12 @@ const ui = {
     set('hudFog', s.fog.on ? `Flush ${s.fog.cd > 0 ? Math.ceil(s.fog.cd) + 's' : 'ready'}` : 'No fog');
     $('hudTime').classList.toggle('low', s.def.time - s.time <= 15);
     $('hudFog').dataset.fog = String(Math.round(Math.max(0, ...s.asms.map((a) => coverOf(s, a.idx))) * 100));
+    const sig = s.exactCount + s.dodgeCount * 100 + s.flushCount * 10000;
+    if (typeof saved !== 'undefined' && sig !== lastAchTick) {
+      lastAchTick = sig;
+      const unlocked = checkAchievements(saved, s);
+      if (unlocked.length) { persist(); showToasts(unlocked); }
+    }
     if (s.scene === 'levelDone') {
       const pct = Math.max(0, Math.min(100, (s.advance / AUTO_ADVANCE) * 100));
       $('doneProgressBar').style.width = `${pct.toFixed(1)}%`;
@@ -98,7 +124,9 @@ const ui = {
     if (s.scene === 'levelDone') {
       const rec = recordLevelResult(saved, s.def.id, s.summary);
       recordHighScore(saved, s.score);
+      const unlocked = checkAchievements(saved, s);
       persist();
+      if (unlocked.length) showToasts(unlocked);
       set('doneTitle', `${s.def.name} complete`);
       set('doneBonus', `Time +${s.summary.timeBonus} · Conduit +${s.summary.healthBonus} · Exact snaps ${s.summary.exact}`);
       set('doneScore', s.score);
@@ -113,6 +141,7 @@ const ui = {
       renderLevelSelect();
       $('menuBest').hidden = saved.highScore <= 0;
       set('menuBest', `Best score: ${saved.highScore}`);
+      set('menuBadges', `Milestones unlocked: ${saved.achievements.length} / ${ACHIEVEMENTS.length}`);
     }
     if (s.scene === 'paused') {
       renderStatGrid('pauseStats', [
@@ -127,7 +156,9 @@ const ui = {
     if (s.scene === 'win') {
       if (s.summary) recordLevelResult(saved, s.def.id, s.summary);
       const isNew = recordHighScore(saved, s.score);
+      const unlocked = checkAchievements(saved, s);
       persist();
+      if (unlocked.length) showToasts(unlocked);
       set('winScore', s.score);
       $('winBestBadge').hidden = !isNew;
       set('winBest', `Best score: ${saved.highScore}`);
@@ -141,8 +172,6 @@ const ui = {
 const canvas = $('board');
 const renderer = new Renderer(canvas);
 const audio = new AudioEngine();
-let saved = loadData();
-const persist = () => saveData(saved);
 const applySettings = () => {
   const st = saved.settings;
   audio.setSfxEnabled(st.sfx);

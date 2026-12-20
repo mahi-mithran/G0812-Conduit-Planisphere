@@ -52,6 +52,7 @@
     <h1 id="menuTitle">Conduit Planisphere</h1>
     <p class="lead">Spin the star-wheel masks until their windows line up and the revealed stars match the far-side indicator. Hold the pattern and a sky portal opens. Beat the fog, dodge the surges, open every portal.</p>
     <p id="menuBest" class="muted-note" hidden></p>
+    <p id="menuBadges" class="muted-note"></p>
     <button class="primary" data-action="start">Start</button>
     <button data-action="settings">Settings</button>
     <div id="levelSelect" class="level-select" aria-label="Select level"></div>
@@ -145,6 +146,7 @@
     <button class="primary" data-action="restart">Play again</button><button data-action="menu">Menu</button></div>
 </section>
 
+<div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

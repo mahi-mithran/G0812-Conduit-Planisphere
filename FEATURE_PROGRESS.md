@@ -26,9 +26,9 @@
 | 15 | Ambient celestial/substation music toggle | Done | `256fca7` | 69/69 PASS |
 | 16 | Persistent player settings with Settings overlay | Done | `e331cd7` | 73/73 PASS |
 | 17 | High-score tracking and new-best celebration badge | Done | `50a9ee8` | 75/75 PASS |
-| 18 | Per-level completion statistics | Done | pending | 77/77 PASS |
-| 19 | Achievements and milestone toast notifications | In Progress | — | Pending |
-| 20 | Keyboard accessibility, direct wheel keys, and focus trapping | Pending | — | Pending |
+| 18 | Per-level completion statistics | Done | `c556065` | 77/77 PASS |
+| 19 | Achievements and milestone toast notifications | Done | pending | 78/78 PASS |
+| 20 | Keyboard accessibility, direct wheel keys, and focus trapping | In Progress | — | Pending |
 | 21 | Enhanced mobile and touch controls with hold-to-spin | Pending | — | Pending |
 | 22 | Responsive layout, narrow mobile HUD, and safe-area insets | Pending | — | Pending |
 | 23 | Dynamic reduced-motion reactivity across CSS and canvas | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 18 / 25
-- **Current Feature:** 19/25 — Achievements and milestone toast notifications
-- **Next Action:** Implement, test, commit `feat(19/25)`, and push.
+- **Completed:** 19 / 25
+- **Current Feature:** 20/25 — Keyboard accessibility, direct wheel keys, and focus trapping
+- **Next Action:** Implement, test, commit `feat(20/25)`, and push.
