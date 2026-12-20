@@ -1,6 +1,12 @@
 // Keyboard, pointer drag and on-screen buttons. Only reports actions; owns no game rules.
 export function createInput({ root, canvas, onAction, canCapture = () => true }) {
   let dragging = false;
+  let holdTimer = null;
+  let holdInterval = null;
+  const clearHold = () => {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+  };
   const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const play = canCapture();
@@ -33,6 +39,18 @@ export function createInput({ root, canvas, onAction, canCapture = () => true })
     onAction({ type: 'wheel', ...pos(e), deltaY: e.deltaY });
   };
   const up = () => { if (dragging) { dragging = false; onAction({ type: 'pointerUp' }); } };
+  const rootDown = (e) => {
+    const b = e.target.closest && e.target.closest('[data-action="spin"]');
+    if (!b || !root.contains(b) || !canCapture()) return;
+    clearHold();
+    const dir = Number(b.dataset.dir) || 1;
+    holdTimer = setTimeout(() => {
+      holdInterval = setInterval(() => {
+        if (!canCapture()) { clearHold(); return; }
+        onAction({ type: 'spin', dir });
+      }, 140);
+    }, 280);
+  };
   const click = (e) => {
     const b = e.target.closest && e.target.closest('[data-action]');
     if (!b || !root.contains(b)) return;
@@ -46,13 +64,20 @@ export function createInput({ root, canvas, onAction, canCapture = () => true })
   canvas.addEventListener('wheel', wheel, { passive: false });
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
+  root.addEventListener('pointerdown', rootDown);
+  window.addEventListener('pointerup', clearHold);
+  window.addEventListener('pointercancel', clearHold);
   root.addEventListener('click', click);
   return {
     destroy() {
+      clearHold();
       window.removeEventListener('keydown', onKey);
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerleave', leave); canvas.removeEventListener('wheel', wheel);
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);
+      root.removeEventListener('pointerdown', rootDown);
+      window.removeEventListener('pointerup', clearHold);
+      window.removeEventListener('pointercancel', clearHold);
       root.removeEventListener('click', click);
     },
   };

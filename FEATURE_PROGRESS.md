@@ -28,14 +28,14 @@
 | 17 | High-score tracking and new-best celebration badge | Done | `50a9ee8` | 75/75 PASS |
 | 18 | Per-level completion statistics | Done | `c556065` | 77/77 PASS |
 | 19 | Achievements and milestone toast notifications | Done | `c2f1f48` | 78/78 PASS |
-| 20 | Keyboard accessibility, direct wheel keys, and focus trapping | Done | pending | 81/81 PASS |
-| 21 | Enhanced mobile and touch controls with hold-to-spin | In Progress | — | Pending |
-| 22 | Responsive layout, narrow mobile HUD, and safe-area insets | Pending | — | Pending |
+| 20 | Keyboard accessibility, direct wheel keys, and focus trapping | Done | `8e68344` | 81/81 PASS |
+| 21 | Enhanced mobile and touch controls with hold-to-spin | Done | pending | 82/82 PASS |
+| 22 | Responsive layout, narrow mobile HUD, and safe-area insets | In Progress | — | Pending |
 | 23 | Dynamic reduced-motion reactivity across CSS and canvas | Pending | — | Pending |
 | 24 | Canvas rendering performance optimizations | Pending | — | Pending |
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 20 / 25
-- **Current Feature:** 21/25 — Enhanced mobile and touch controls with hold-to-spin
-- **Next Action:** Implement, test, commit `feat(21/25)`, and push.
+- **Completed:** 21 / 25
+- **Current Feature:** 22/25 — Responsive layout, narrow mobile HUD, and safe-area insets
+- **Next Action:** Implement, test, commit `feat(22/25)`, and push.
