@@ -42,5 +42,8 @@ body[data-scene="menu"] #touch, body[data-scene="menu"] #objective { visibility:
 .controls dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 0.92rem; }
 .controls dt { font-family: var(--mono); color: var(--accent); }
 .controls dd { margin: 0; color: var(--muted); }
+.progress-wrap { width: 100%; height: 6px; margin: 10px 0 6px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; }
+.progress-bar { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transition: width 0.08s linear; }
+.muted-note { font-size: 0.85rem; color: var(--muted); margin: 0 0 8px; }
 @media (max-width: 640px) { #hud { padding: 6px 8px; gap: 4px 10px; } .cell b { font-size: 1rem; } .cell.wide { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

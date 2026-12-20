@@ -36,7 +36,7 @@ export class Game {
     const s = this.state, def = this.levels[i];
     Object.assign(s, {
       levelIdx: i, def, wheels: createWheels(def), asms: createAsms(def), fog: createFog(def), surges: createSurges(def),
-      sel: 0, hover: null, drag: null, events: [], time: 0, advance: 0, over: null, exactCount: 0, summary: null,
+      sel: 0, hover: null, drag: null, events: [], time: 0, advance: 0, holdAdvance: false, over: null, exactCount: 0, summary: null,
       scene: 'playing', levelStartScore: s.score, levelStartHealth: s.health,
     });
     if (this.renderer) this.renderer.reset();
@@ -123,6 +123,7 @@ export class Game {
       case 'menu': this.toMenu(); break;
       case 'resume': this.resume(); break;
       case 'continue': this.next(); break;
+      case 'toggleAdvance': if (this.state.scene === 'levelDone') this.state.holdAdvance = !this.state.holdAdvance; break;
       default: break;
     }
     this.sync();
@@ -142,8 +143,10 @@ export class Game {
       else if (fogLost(s)) this.lose('fog');
       else if (s.def.time - s.time <= 0) this.lose('time');
     } else if (s.scene === 'levelDone') {
-      s.advance -= dt;
-      if (s.advance <= 0) this.next();
+      if (!s.holdAdvance) {
+        s.advance = Math.max(0, s.advance - dt);
+        if (s.advance <= 0) this.next();
+      }
     }
     if (this.renderer && (s.scene === 'playing' || s.scene === 'levelDone' || s.scene === 'win')) this.renderer.update(dt, s);
     if (this.renderer) for (const e of s.events) this.renderer.handle(e, s);

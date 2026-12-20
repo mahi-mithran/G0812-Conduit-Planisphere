@@ -15,9 +15,9 @@
 | 04 | Enhanced star illumination, cross-flare rays, and ambient twinkle | Done | `0328d6e` | 41/41 PASS |
 | 05 | Smooth fog transitions, flush wave, and danger pulse | Done | `930b66a` | 44/44 PASS |
 | 06 | Enhanced surge warning countdown rings and hazard badges | Done | `afc0575` | 46/46 PASS |
-| 07 | Wheel hover highlight and mouse-wheel stepping | Done | pending | 50/50 PASS |
-| 08 | Level completion auto-advance countdown bar and pause toggle | In Progress | — | Pending |
-| 09 | Level progression pills and quick level selector in menu | Pending | — | Pending |
+| 07 | Wheel hover highlight and mouse-wheel stepping | Done | `f0f5651` | 50/50 PASS |
+| 08 | Level completion auto-advance countdown bar and pause toggle | Done | pending | 53/53 PASS |
+| 09 | Level progression pills and quick level selector in menu | In Progress | — | Pending |
 | 10 | Interactive Level 1 tutorial coach marks | Pending | — | Pending |
 | 11 | In-game controls and rules help overlay | Pending | — | Pending |
 | 12 | Enhanced pause screen with live run telemetry and canvas dim | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 7 / 25
-- **Current Feature:** 08/25 — Level completion auto-advance countdown bar and pause toggle
-- **Next Action:** Implement, test, commit `feat(08/25)`, and push.
+- **Completed:** 8 / 25
+- **Current Feature:** 09/25 — Level progression pills and quick level selector in menu
+- **Next Action:** Implement, test, commit `feat(09/25)`, and push.

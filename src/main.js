@@ -1,5 +1,5 @@
 // Entry point: finds the DOM, builds the HUD/overlay adapter, creates the Game, attaches listeners once.
-import { Game, MAX_HEALTH } from './game.js';
+import { Game, MAX_HEALTH, AUTO_ADVANCE } from './game.js';
 import { Renderer } from './renderer.js';
 import { createInput } from './input.js';
 import { coverOf } from './fog.js';
@@ -25,6 +25,12 @@ const ui = {
     set('hudFog', s.fog.on ? `Flush ${s.fog.cd > 0 ? Math.ceil(s.fog.cd) + 's' : 'ready'}` : 'No fog');
     $('hudTime').classList.toggle('low', s.def.time - s.time <= 15);
     $('hudFog').dataset.fog = String(Math.round(Math.max(0, ...s.asms.map((a) => coverOf(s, a.idx))) * 100));
+    if (s.scene === 'levelDone') {
+      const pct = Math.max(0, Math.min(100, (s.advance / AUTO_ADVANCE) * 100));
+      $('doneProgressBar').style.width = `${pct.toFixed(1)}%`;
+      set('doneCountdown', s.holdAdvance ? 'Auto-advance paused' : `Next level in ${Math.max(0, s.advance).toFixed(1)}s`);
+      set('doneHoldBtn', s.holdAdvance ? 'Resume timer' : 'Pause timer');
+    }
   },
   scene(s) {
     document.body.dataset.theme = s.def.theme.key;
