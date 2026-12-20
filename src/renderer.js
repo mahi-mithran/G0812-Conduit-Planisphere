@@ -169,15 +169,39 @@ export class Renderer {
       if (wh.jam > 0) { ctx.strokeStyle = '#ff5050'; ctx.lineWidth = 4; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(0, 0, rk - R * BAND * 0.5, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
       if (s.surges.list.some((u) => u.wheel === m.wheel)) { ctx.strokeStyle = `rgba(255,90,60,${0.5 + 0.5 * Math.sin(this.t * 16)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, rk - 2, 0, TAU); ctx.stroke(); }
     });
-    // revealed stars glow; a matching pattern draws its constellation lines
+    // revealed stars glow; a matching pattern draws its constellation energy lines
     const match = !st.open && !st.locked && sameSet(st.revealed, targetOf(s.def, st));
-    if (match || st.open) { ctx.strokeStyle = th.glow; ctx.lineWidth = 1.5; ctx.beginPath(); st.revealed.forEach((id, n) => { const q = a.stars[id], [x, y] = polar(R * RINGS[q.ring], q.a); n ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
+    if ((match || st.open) && st.revealed.length > 0) {
+      const pts = st.revealed.map((id) => { const q = a.stars[id]; return polar(R * RINGS[q.ring], q.a); });
+      const holdP = st.open ? 1 : Math.max(0, Math.min(1, st.hold / HOLD));
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); pts.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.strokeStyle = th.glow; ctx.globalAlpha = 0.25 + holdP * 0.35; ctx.lineWidth = 5 + holdP * 3; ctx.stroke();
+      ctx.strokeStyle = holdP > 0.65 ? '#fff' : th.glow; ctx.globalAlpha = 0.85 + holdP * 0.15; ctx.lineWidth = 1.6 + holdP * 0.9; ctx.stroke();
+      if (!this.reduced && pts.length > 1) {
+        const seg = pts.length - 1;
+        const f = ((this.t * (st.open ? 0.9 : 1.8)) % 1) * seg;
+        const si = Math.min(seg - 1, Math.floor(f)), frac = f - si;
+        const px = pts[si][0] + (pts[si + 1][0] - pts[si][0]) * frac;
+        const py = pts[si][1] + (pts[si + 1][1] - pts[si][1]) * frac;
+        ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.95;
+        ctx.beginPath(); ctx.arc(px, py, Math.max(2.5, R * 0.032), 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
     for (const id of st.revealed) {
       const q = a.stars[id], [x, y] = polar(R * RINGS[q.ring], q.a), g = ctx.createRadialGradient(x, y, 0, x, y, R * 0.1);
       g.addColorStop(0, '#fff'); g.addColorStop(0.3, th.glow); g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 0.1, 0, TAU); ctx.fill();
     }
-    if (st.hold > 0) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, R * 1.09, -Math.PI / 2, -Math.PI / 2 + TAU * (st.hold / HOLD)); ctx.stroke(); }
+    if (st.hold > 0) {
+      const p = Math.min(1, st.hold / HOLD);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, R * 1.09, -Math.PI / 2, -Math.PI / 2 + TAU * p); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '700 11px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`HOLD ${Math.round(p * 100)}%`, 0, -R * 1.14);
+    }
     if (st.open) {
       ctx.strokeStyle = th.glow; ctx.lineWidth = 3; ctx.shadowColor = th.glow; ctx.shadowBlur = 18;
       for (let n = 0; n < 3; n++) { ctx.beginPath(); ctx.arc(0, 0, R * (0.2 + n * 0.12) + Math.sin(this.t * 2 + n) * 2, this.t * (1 + n), this.t * (1 + n) + 4); ctx.stroke(); }

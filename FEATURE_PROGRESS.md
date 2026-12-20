@@ -10,9 +10,9 @@
 | # | Feature | Status | Commit | Tests |
 |---|---------|--------|--------|-------|
 | 01 | Wheel selection badge, angle readout, and shared-shaft highlights | Done | `d357942` | 35/35 PASS |
-| 02 | Action pulse rings and snap feedback | Done | pending | 37/37 PASS |
-| 03 | Constellation energy flow lines | In Progress | — | Pending |
-| 04 | Enhanced star illumination, cross-flare rays, and ambient twinkle | Pending | — | Pending |
+| 02 | Action pulse rings and snap feedback | Done | `118a562` | 37/37 PASS |
+| 03 | Constellation energy flow lines | Done | pending | 38/38 PASS |
+| 04 | Enhanced star illumination, cross-flare rays, and ambient twinkle | In Progress | — | Pending |
 | 05 | Smooth fog transitions, flush wave, and danger pulse | Pending | — | Pending |
 | 06 | Enhanced surge warning countdown rings and hazard badges | Pending | — | Pending |
 | 07 | Wheel hover highlight and mouse-wheel stepping | Pending | — | Pending |
@@ -36,6 +36,6 @@
 | 25 | Tab visibility auto-pause, sequence pips, and reliability polish | Pending | — | Pending |
 
 ## Current Status
-- **Completed:** 2 / 25
-- **Current Feature:** 03/25 — Constellation energy flow lines
-- **Next Action:** Implement, test, commit `feat(03/25)`, and push.
+- **Completed:** 3 / 25
+- **Current Feature:** 04/25 — Enhanced star illumination, cross-flare rays, and ambient twinkle
+- **Next Action:** Implement, test, commit `feat(04/25)`, and push.
